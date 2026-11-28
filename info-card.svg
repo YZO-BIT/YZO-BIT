@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 727 136" width="727" height="136">
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+  </style>
+  <rect x="0.5" y="0.5" width="726" height="135" fill="#0d1117" stroke="#30363d" stroke-width="1" rx="6" ry="6" />
+  <rect x="0" y="0" width="727" height="28" fill="#161b22" rx="6" ry="6" />
+  <rect x="0" y="28" width="727" height="1" fill="#30363d" />
+  <g opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0s" dur="0.2s" fill="freeze" />
+    <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0s" dur="0.25s" fill="freeze" />
+    <text x="16" y="21" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">yash@gehu-dehradun</text>
+  </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="0.12s" dur="0.25s" fill="freeze" />
+      <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0.12s" dur="0.3s" fill="freeze" />
+      <text x="16" y="44" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Now</text>
+      <text x="118.0" y="44" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">Building log-sentinel (static-analysis + LLM observability agent) &amp; MemSim</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="0.24s" dur="0.25s" fill="freeze" />
+      <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0.24s" dur="0.3s" fill="freeze" />
+      <text x="16" y="63" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Prev</text>
+      <text x="118.0" y="63" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">Organized SAARTHI&#x27;26 &amp; ML ArIEEEna hackathons; TCS CodeVita S13 Top 9%</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="0.36s" dur="0.25s" fill="freeze" />
+      <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0.36s" dur="0.3s" fill="freeze" />
+      <text x="16" y="82" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Stack</text>
+      <text x="118.0" y="82" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">C / C++, Python, Java, FastAPI, NetworkX, Tree-sitter, Oracle SQL</text>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="0.48s" dur="0.25s" fill="freeze" />
+      <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0.48s" dur="0.3s" fill="freeze" />
+      <text x="16" y="101" fill="#58a6ff" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">Highlights</text>
+      <text x="118.0" y="101" fill="#c9d1d9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13">B.Tech CSE @ GEHU · Competitive Programmer (CF / LeetCode) · Systems &amp; AI</text>
+    </g>
+</svg>
