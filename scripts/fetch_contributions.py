@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Fetch GitHub contribution calendar HTML and parse daily contribution data.
-Writes structured JSON to data/contributions.json
+Fetch the public GitHub contribution calendar for a user (no token needed),
+parse every day cell + its <tool-tip>, derive stats, and write
+data/contributions.json.
 """
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -16,7 +18,11 @@ from bs4 import BeautifulSoup
 
 DEFAULT_USERNAME = "YZO-BIT"
 URL_TEMPLATE = "https://github.com/users/{username}/contributions"
-USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 def get_username():
@@ -26,9 +32,11 @@ def get_username():
 
 
 def fetch_contributions_html(username):
-    url = URL_TEMPLATE.format(username=username)
-    headers = {"User-Agent": USER_AGENT}
-    response = requests.get(url, headers=headers, timeout=30)
+    response = requests.get(
+        URL_TEMPLATE.format(username=username),
+        headers={"User-Agent": USER_AGENT},
+        timeout=30,
+    )
     response.raise_for_status()
     return response.text
 
@@ -36,40 +44,26 @@ def fetch_contributions_html(username):
 def parse_contributions(html):
     soup = BeautifulSoup(html, "html.parser")
 
-    days = []
     tooltips = {}
+    for tip in soup.select("tool-tip[for]"):
+        tooltips[tip.get("for")] = tip.get_text(strip=True)
 
-    for tooltip in soup.select("tool-tip[for]"):
-        for_id = tooltip.get("for")
-        text = tooltip.get_text(strip=True)
-        tooltips[for_id] = text
-
+    pattern = re.compile(r"(\d+)\s+contribution")
+    days = []
     for td in soup.select("td.ContributionCalendar-day[data-date]"):
         date_str = td.get("data-date")
-        data_level = td.get("data-level")
-        data_count = td.get("data-count")
+        raw_count = td.get("data-count")
+        raw_level = td.get("data-level")
         for_id = td.get("id")
 
-        count = 0
-        level = 0
-
-        if data_count and data_count.isdigit():
-            count = int(data_count)
-        elif for_id and for_id in tooltips:
-            tooltip_text = tooltips[for_id]
-            import re
-            match = re.search(r"(\d+)\s+contribution", tooltip_text)
+        count = int(raw_count) if raw_count and raw_count.isdigit() else 0
+        if count == 0 and for_id and for_id in tooltips:
+            match = pattern.search(tooltips[for_id])
             if match:
                 count = int(match.group(1))
 
-        if data_level and data_level.isdigit():
-            level = int(data_level)
-
-        days.append({
-            "date": date_str,
-            "count": count,
-            "level": level
-        })
+        level = int(raw_level) if raw_level and raw_level.isdigit() else 0
+        days.append({"date": date_str, "count": count, "level": level})
 
     days.sort(key=lambda d: d["date"])
     return days
@@ -79,46 +73,37 @@ def compute_streaks(days):
     if not days:
         return 0, 0
 
-    date_counts = {d["date"]: d["count"] for d in days}
+    counts = {d["date"]: d["count"] for d in days}
+    check = datetime.fromisoformat(days[-1]["date"]).date()
+    current = 0
+    while counts.get(check.isoformat(), 0) > 0:
+        current += 1
+        check -= timedelta(days=1)
 
-    today = datetime.now().date()
-    current_streak = 0
-    check_date = today
-
-    while True:
-        date_str = check_date.isoformat()
-        if date_str in date_counts and date_counts[date_str] > 0:
-            current_streak += 1
-            check_date -= timedelta(days=1)
-        else:
-            break
-
-    longest_streak = 0
-    temp_streak = 0
+    longest = 0
+    run = 0
     for day in days:
         if day["count"] > 0:
-            temp_streak += 1
-            longest_streak = max(longest_streak, temp_streak)
+            run += 1
+            longest = max(longest, run)
         else:
-            temp_streak = 0
+            run = 0
+    return current, longest
 
-    return current_streak, longest_streak
+
+def compute_best_day(days):
+    if not days:
+        return None
+    best = max(days, key=lambda d: d["count"])
+    return {"date": best["date"], "count": best["count"]}
 
 
 def compute_monthly_totals(days):
     monthly = {}
     for day in days:
-        date_str = day["date"]
-        year_month = date_str[:7]
-        monthly[year_month] = monthly.get(year_month, 0) + day["count"]
+        month = day["date"][:7]
+        monthly[month] = monthly.get(month, 0) + day["count"]
     return monthly
-
-
-def compute_best_day(days):
-    if not days:
-        return None, 0
-    best = max(days, key=lambda d: d["count"])
-    return best["date"], best["count"]
 
 
 def main():
@@ -127,20 +112,19 @@ def main():
 
     try:
         html = fetch_contributions_html(username)
-    except requests.RequestException as e:
-        print(f"Error fetching contributions: {e}", file=sys.stderr)
+    except requests.RequestException as exc:
+        print(f"Error fetching contributions: {exc}", file=sys.stderr)
         sys.exit(1)
 
     days = parse_contributions(html)
-
     if not days:
         print("No contribution data found", file=sys.stderr)
         sys.exit(1)
 
     total = sum(d["count"] for d in days)
     current_streak, longest_streak = compute_streaks(days)
-    best_date, best_count = compute_best_day(days)
-    monthly_totals = compute_monthly_totals(days)
+    active_days = sum(1 for d in days if d["count"] > 0)
+    daily_avg = round(total / len(days), 2)
 
     output = {
         "username": username,
@@ -148,17 +132,22 @@ def main():
         "total": total,
         "current_streak": current_streak,
         "longest_streak": longest_streak,
-        "best_day": {"date": best_date, "count": best_count} if best_date else None,
-        "monthly_totals": monthly_totals,
-        "days": days
+        "best_day": compute_best_day(days),
+        "active_days": active_days,
+        "daily_avg": daily_avg,
+        "monthly_totals": compute_monthly_totals(days),
+        "days": days,
     }
 
-    out_path = Path(__file__).parent.parent / "data" / "contributions.json"
+    out_path = Path(__file__).resolve().parent.parent / "data" / "contributions.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
 
-    print(f"Written {len(days)} days to {out_path}")
-    print(f"Total: {total}, Current streak: {current_streak}, Longest streak: {longest_streak}")
+    print(f"Wrote {len(days)} days to {out_path}")
+    print(
+        f"total={total} current={current_streak} longest={longest_streak} "
+        f"active={active_days} avg={daily_avg}"
+    )
 
 
 if __name__ == "__main__":

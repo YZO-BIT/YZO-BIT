@@ -1,5 +1,6 @@
 .venv/
 __pycache__/
 *.pyc
+_ref_avi/
 source-prepped.*
 source-photo.*
