@@ -1,117 +1,72 @@
-#!/usr/bin/env python3
-"""
-Generate a neofetch-style profile SVG info card.
-Outputs to info-card.svg in the project root.
-"""
-
 import html
 import os
 from pathlib import Path
 
-
 TITLE = "yash@gehu-dehradun"
-
 ROWS = [
-    ("Now", "Building log-sentinel (static-analysis + LLM observability agent) & MemSim"),
-    ("Prev", "Organized SAARTHI'26 & ML ArIEEEna hackathons; TCS CodeVita S13 Top 9%"),
-    ("Stack", "C / C++, Python, Java, FastAPI, NetworkX, Tree-sitter, Oracle SQL"),
-    ("Highlights", "B.Tech CSE @ GEHU \u00b7 Competitive Programmer (CF / LeetCode) \u00b7 Systems & AI"),
+    ("OS", "Windows 11 / Linux (GEHU Lab)"),
+    ("Now", "Building log-sentinel & MemSim"),
+    ("Prev", "SAARTHI'26 & ML ArIEEEna Lead"),
+    ("Rank", "TCS CodeVita S13 \u2014 Top 9% Global"),
+    ("Stack", "C/C++, Python, Java, FastAPI, SQL"),
+    ("Focus", "Static Analysis, Systems & AI Agents"),
 ]
-
-KEY_COLOR = "#58a6ff"
-VALUE_COLOR = "#c9d1d9"
-TITLE_BAR_BG = "#161b22"
-TITLE_BAR_FG = "#c9d1d9"
-CARD_BG = "#0d1117"
-BORDER_COLOR = "#30363d"
-FONT_STACK = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-FONT_SIZE = 13
-LINE_HEIGHT = 22
-PADDING = 16
-TITLE_BAR_HEIGHT = 28
-SEPARATOR_Y = TITLE_BAR_HEIGHT
-ROW_START_Y = TITLE_BAR_HEIGHT + 16
-ROW_GAP = 6
-
-STATIC = os.environ.get("STATIC") == "1"
-
-# Calculate content width based on longest row
-def text_width(text, font_size=FONT_SIZE):
-    return len(text) * (font_size * 0.6)
-
-max_key_width = max(text_width(k) for k, _ in ROWS)
-max_val_width = max(text_width(v) for _, v in ROWS)
-title_width = text_width(TITLE)
-
-content_width = max(max_key_width + max_val_width + 40, title_width + 40)
-CARD_WIDTH = int(content_width + PADDING * 2)
-CARD_HEIGHT = int(ROW_START_Y + len(ROWS) * (FONT_SIZE + ROW_GAP) + PADDING)
+SWATCHES = ["#ff5f56", "#ffbd2e", "#27c93f", "#58a6ff", "#bc8cff", "#39d353", "#79c0ff", "#c9d1d9"]
 
 
-def escape(text):
-    return html.escape(text, quote=True)
+def make_info_card(output_path: str = "info-card.svg") -> None:
+    static = os.environ.get("STATIC", "0") == "1"
+    width, height = 490, 365
+    pad_x = 24
+    stagger, dur = 0.16, 0.32
 
+    lines = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">',
+        "  <style>",
+        "    .bg { fill: #0d1117; stroke: #30363d; stroke-width: 1.2; }",
+        "    .bar { fill: #161b22; }",
+        "    .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #8b949e; }",
+        "    .title { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; fill: #58a6ff; }",
+        "    .sep { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #30363d; }",
+        "    .key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; font-weight: 700; fill: #7ee787; }",
+        "    .colon { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; fill: #8b949e; }",
+        "    .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; fill: #e6edf3; }",
+        "  </style>",
+        f'  <rect class="bg" x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="10" />',
+        f'  <path class="bar" d="M1 10 Q1 1 10 1 H{width - 10} Q{width - 1} 1 {width - 1} 10 V34 H1 Z" />',
+        '  <circle cx="18" cy="17" r="5.5" fill="#ff5f56" />',
+        '  <circle cx="36" cy="17" r="5.5" fill="#ffbd2e" />',
+        '  <circle cx="54" cy="17" r="5.5" fill="#27c93f" />',
+        f'  <text class="hdr" x="{width // 2}" y="21" text-anchor="middle">zsh \u2014 neofetch</text>',
+        f'  <text class="title" x="{pad_x}" y="64">{html.escape(TITLE)}</text>',
+        f'  <text class="sep" x="{pad_x}" y="82">------------------------------------------</text>',
+    ]
 
-def make_row(key, value, idx, y):
-    key_esc = escape(key)
-    val_esc = escape(value)
-    delay = idx * 0.12
+    start_y, row_h = 112, 34
+    val_x = pad_x + 86
 
-    if STATIC:
-        return f'''    <text x="{PADDING}" y="{y}" fill="{KEY_COLOR}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}" font-weight="600">{key_esc}</text>
-    <text x="{PADDING + max_key_width + 24}" y="{y}" fill="{VALUE_COLOR}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}">{val_esc}</text>'''
+    for idx, (key, val) in enumerate(ROWS):
+        y = start_y + idx * row_h
+        begin = round(0.12 + idx * stagger, 3)
+        op = "1" if static else "0"
+        lines.append(f'  <g opacity="{op}">')
+        if not static:
+            lines.append(f'    <animate attributeName="opacity" from="0" to="1" begin="{begin}s" dur="{dur}s" fill="freeze" />')
+            lines.append(f'    <animateTransform attributeName="transform" type="translate" from="-8 0" to="0 0" begin="{begin}s" dur="{dur}s" fill="freeze" />')
+        lines.append(f'    <text class="key" x="{pad_x}" y="{y}">{html.escape(key)}</text>')
+        lines.append(f'    <text class="colon" x="{val_x - 14}" y="{y}">:</text>')
+        lines.append(f'    <text class="val" x="{val_x}" y="{y}">{html.escape(val)}</text>')
+        lines.append("  </g>")
 
-    return f'''    <g opacity="0">
-      <animate attributeName="opacity" from="0" to="1" begin="{delay}s" dur="0.25s" fill="freeze" />
-      <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="{delay}s" dur="0.3s" fill="freeze" />
-      <text x="{PADDING}" y="{y}" fill="{KEY_COLOR}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}" font-weight="600">{key_esc}</text>
-      <text x="{PADDING + max_key_width + 24}" y="{y}" fill="{VALUE_COLOR}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}">{val_esc}</text>
-    </g>'''
+    swatch_y = 322
+    for i, col in enumerate(SWATCHES):
+        sx = pad_x + i * 32
+        lines.append(f'  <rect x="{sx}" y="{swatch_y}" width="26" height="16" rx="3" fill="{col}" />')
 
-
-def make_title_bar():
-    title_esc = escape(TITLE)
-    if STATIC:
-        return f'''  <rect x="0" y="0" width="{CARD_WIDTH}" height="{TITLE_BAR_HEIGHT}" fill="{TITLE_BAR_BG}" rx="6" ry="6" />
-  <rect x="0" y="{TITLE_BAR_HEIGHT}" width="{CARD_WIDTH}" height="1" fill="{BORDER_COLOR}" />
-  <text x="{PADDING}" y="{TITLE_BAR_HEIGHT - 7}" fill="{TITLE_BAR_FG}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}" font-weight="600">{title_esc}</text>'''
-
-    return f'''  <rect x="0" y="0" width="{CARD_WIDTH}" height="{TITLE_BAR_HEIGHT}" fill="{TITLE_BAR_BG}" rx="6" ry="6" />
-  <rect x="0" y="{TITLE_BAR_HEIGHT}" width="{CARD_WIDTH}" height="1" fill="{BORDER_COLOR}" />
-  <g opacity="0">
-    <animate attributeName="opacity" from="0" to="1" begin="0s" dur="0.2s" fill="freeze" />
-    <animateTransform attributeName="transform" type="translate" from="-10 0" to="0 0" begin="0s" dur="0.25s" fill="freeze" />
-    <text x="{PADDING}" y="{TITLE_BAR_HEIGHT - 7}" fill="{TITLE_BAR_FG}" font-family="{FONT_STACK}" font-size="{FONT_SIZE}" font-weight="600">{title_esc}</text>
-  </g>'''
-
-
-def generate_svg():
-    rows_svg = []
-    y = ROW_START_Y
-    for idx, (key, value) in enumerate(ROWS):
-        rows_svg.append(make_row(key, value, idx + 1, y))
-        y += FONT_SIZE + ROW_GAP
-
-    rows_joined = "\n".join(rows_svg)
-
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CARD_WIDTH} {CARD_HEIGHT}" width="{CARD_WIDTH}" height="{CARD_HEIGHT}">
-  <style>
-    text {{ font-family: {FONT_STACK}; font-size: {FONT_SIZE}px; }}
-  </style>
-  <rect x="0.5" y="0.5" width="{CARD_WIDTH - 1}" height="{CARD_HEIGHT - 1}" fill="{CARD_BG}" stroke="{BORDER_COLOR}" stroke-width="1" rx="6" ry="6" />
-{make_title_bar()}
-{rows_joined}
-</svg>'''
-
-    return svg
-
-
-def main():
-    out_path = Path(__file__).parent.parent / "info-card.svg"
-    svg_content = generate_svg()
-    out_path.write_text(svg_content, encoding="utf-8")
-    print(f"Generated {out_path} ({CARD_WIDTH}x{CARD_HEIGHT}) {'[STATIC]' if STATIC else '[ANIMATED]'}")
+    lines.append("</svg>")
+    Path(output_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Saved {output_path}")
 
 
 if __name__ == "__main__":
-    main()
+    make_info_card()
