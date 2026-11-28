@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 from rembg import remove
 
-def prep_photo(input_path: str, output_path: str = "source-prepped.png") -> None:
+def prep_photo(input_path: str, output_path: str = "source-prepped.jpg") -> None:
     src = Image.open(input_path).convert("RGBA")
     cutout = remove(src)
     rgba = np.array(cutout)

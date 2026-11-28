@@ -7,7 +7,7 @@ from PIL import Image
 RAMP = " .`:-=+*cs#%@"
 
 def make_ascii_svg(
-    input_path: str = "source-prepped.png",
+    input_path: str = "source-prepped.jpg",
     output_path: str = "avi-ascii.svg",
     cols: int = 100,
     rows: int = 53,
