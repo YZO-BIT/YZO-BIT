@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-source contributions preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; }
+  body { box-sizing: border-box; }
+  .stage {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .heading { display: block; width: 320px; max-width: 100%; }
+  .heading img { display: block; width: 100%; height: auto; }
+  .cards { display: flex; gap: 16px; align-items: stretch; }
+  .contribution { display: block; flex: 1 1 0; min-width: 0; border-radius: 14px; }
+  .contribution img { display: block; width: 100%; height: auto; }
+  .contribution:focus-visible { outline: 2px solid #f1f1ed; outline-offset: 3px; }
+  @media (max-width: 700px) {
+    body { padding: 16px; }
+    .cards { flex-direction: column; gap: 16px; }
+    .contribution { flex: 0 0 auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="heading">
+    <img src="../cards/contributions-heading.svg" alt="Open-source contributions">
+  </div>
+  <div class="cards">
+    <a class="contribution" href="https://github.com/abhinavv-codes/MemSim/commit/fc7b1f15eed3b5f50c36085bc72cbd5c278c972f" aria-label="Open MemSim commit on GitHub">
+      <img src="../cards/contribution-memsim.svg" alt="MemSim — Phase 5 C++20 engine contribution">
+    </a>
+    <a class="contribution" href="https://github.com/IEEE-Student-Branch-GEHU/SAARTHI-26" aria-label="Open SAARTHI-26 on GitHub">
+      <img src="../cards/contribution-saarthi.svg" alt="SAARTHI-26 — React and TypeScript hackathon portal frontend">
+    </a>
+    <a class="contribution" href="https://github.com/IEEE-Student-Branch-GEHU/ieee.web/pull/90" aria-label="Open ieee.web pull request #90 on GitHub">
+      <img src="../cards/contribution-ieee-web.svg" alt="ieee.web — public member profiles with permanent QR codes">
+    </a>
+  </div>
+</main>
+</body>
+</html>

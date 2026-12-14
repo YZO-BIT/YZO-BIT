@@ -1,0 +1,17 @@
+* text=auto
+.gitignore text eol=lf
+.gitattributes text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.svg text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+data/contributions.json -text
+data/portrait-ascii.txt -text
+tests/fixtures/contributions.json -text
+# Approved frozen hero baselines contain CRLF bytes and are hashed exactly.
+cards/hero.svg -text
+cards/hero-mobile.svg -text

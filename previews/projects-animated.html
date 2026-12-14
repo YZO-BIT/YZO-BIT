@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Original projects preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; }
+  body { box-sizing: border-box; }
+  .stage {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .heading { display: block; width: 272px; max-width: 100%; }
+  .heading img { display: block; width: 100%; height: auto; }
+  .cards { display: flex; gap: 16px; align-items: stretch; }
+  .project { display: block; flex: 1 1 0; min-width: 0; border-radius: 14px; }
+  .project img { display: block; width: 100%; height: auto; }
+  .project:focus-visible { outline: 2px solid #f1f1ed; outline-offset: 3px; }
+  @media (max-width: 600px) {
+    body { padding: 16px; }
+    .cards { flex-direction: column; gap: 16px; }
+    .project { flex: 0 0 auto; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="heading">
+    <img src="../cards/projects-heading.svg" alt="What I'm coding">
+  </div>
+  <div class="cards">
+    <a class="project" href="https://github.com/YZO-BIT/SmartSlot" aria-label="Open SmartSlot on GitHub">
+      <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room-scheduling platform">
+    </a>
+    <a class="project" href="https://github.com/YZO-BIT/Ml-Alrieeena" aria-label="Open Device Fault Detection on GitHub">
+      <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — XGBoost classifier for faulty devices">
+    </a>
+  </div>
+</main>
+</body>
+</html>

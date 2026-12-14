@@ -1,0 +1,37 @@
+Phase 9.2 effective mobile typography
+
+Component     Semantic              SVG px  375 CSS px  430 CSS px  Target  Status
+--------------------------------------------------------------------------------------
+hero          metadata               15.50       12.08       14.02    11.0  PASS
+hero          major                  50.00       38.98       45.23    20.0  PASS
+hero          body                   20.00       15.59       18.09    12.0  PASS
+hero          body                   19.00       14.81       17.19    12.0  PASS
+hero          metadata               16.00       12.47       14.47    11.0  PASS
+heatmap       metadata               16.00       12.47       14.47    11.0  PASS
+heatmap       major                  32.00       24.95       28.95    20.0  PASS
+heatmap       chart-label            15.50       12.08       14.02    11.0  PASS
+heatmap       chart-label            14.20       11.07       12.84    11.0  PASS
+heatmap       metadata               15.50       12.08       14.02    11.0  PASS
+activity      metadata               16.00       12.47       14.47    11.0  PASS
+activity      major                  72.00       56.13       65.13    20.0  PASS
+activity      major                  30.00       23.39       27.14    20.0  PASS
+activity      body                   18.00       14.03       16.28    12.0  PASS
+activity      chart-label            15.50       12.08       14.02    11.0  PASS
+activity      chart-label            14.20       11.07       12.84    11.0  PASS
+activity      metadata               15.50       12.08       14.02    11.0  PASS
+activity      card-heading           36.00       28.06       32.56    18.0  PASS
+activity      metadata               14.20       11.07       12.84    11.0  PASS
+achievements  major                  30.00       23.39       27.14    20.0  PASS
+achievements  metadata               16.00       12.47       14.47    11.0  PASS
+achievements  achievement-result     36.00       28.06       32.56    28.0  PASS
+achievements  card-heading           24.00       18.71       21.71    18.0  PASS
+achievements  body                   17.00       13.25       15.38    12.0  PASS
+skills        metadata               16.00       12.47       14.47    11.0  PASS
+skills        major                  34.00       26.50       30.75    20.0  PASS
+skills        body                   19.00       14.81       17.19    12.0  PASS
+skills        major                  28.00       21.83       25.33    20.0  PASS
+
+Rendered mobile SVG width: 440 CSS units.
+375px README content width: 343px (scale 0.779545).
+430px README content width: 398px (scale 0.904545).
+All acceptance targets pass at 375px and 430px.

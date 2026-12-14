@@ -1,6 +1,37 @@
+# Python virtual environments and caches
 .venv/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local publication and rendering scratch
+artifacts/
+*.candidate.json
+*.bundle
+*.tmp
+*.log
+
+# Environment and credential files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local source material and reference checkout
 _ref_avi/
 source-prepped.*
 source-photo.*

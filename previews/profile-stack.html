@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile stack preview</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0d1117; }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    width: 912px;
+    box-sizing: border-box;
+  }
+  img { display: block; width: 100%; height: auto; }
+  .stack .heading { width: 272px; }
+  .projects { display: flex; gap: 16px; }
+  .projects a { display: block; flex: 1 1 0; min-width: 0; }
+  .projects img { display: block; width: 100%; height: auto; }
+  .stack .contributions-heading { width: 320px; }
+  .contributions { display: flex; gap: 16px; }
+  .contributions a { display: block; flex: 1 1 0; min-width: 0; }
+  .contributions img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<div class="stack">
+  <img src="../cards/hero.svg" alt="Yash hero">
+  <img src="../cards/heatmap.svg" alt="YZO-BIT contribution heatmap">
+  <img src="../cards/activity.svg" alt="YZO-BIT activity statistics">
+  <img src="../cards/achievements.svg" alt="Selected achievements">
+  <img src="../cards/skills.svg" alt="What I work with">
+  <img class="heading" src="../cards/projects-heading.svg" alt="What I'm coding">
+  <div class="projects">
+    <a href="https://github.com/YZO-BIT/SmartSlot" aria-label="Open SmartSlot on GitHub">
+      <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room-scheduling platform">
+    </a>
+    <a href="https://github.com/YZO-BIT/Ml-Alrieeena" aria-label="Open Device Fault Detection on GitHub">
+      <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — XGBoost classifier for faulty devices">
+    </a>
+  </div>
+  <img class="contributions-heading" src="../cards/contributions-heading.svg" alt="Open-source contributions">
+  <div class="contributions">
+    <a href="https://github.com/abhinavv-codes/MemSim/commit/fc7b1f15eed3b5f50c36085bc72cbd5c278c972f" aria-label="Open MemSim commit on GitHub">
+      <img src="../cards/contribution-memsim.svg" alt="MemSim — Phase 5 C++20 engine contribution">
+    </a>
+    <a href="https://github.com/IEEE-Student-Branch-GEHU/SAARTHI-26" aria-label="Open SAARTHI-26 on GitHub">
+      <img src="../cards/contribution-saarthi.svg" alt="SAARTHI-26 — React and TypeScript hackathon portal frontend">
+    </a>
+    <a href="https://github.com/IEEE-Student-Branch-GEHU/ieee.web/pull/90" aria-label="Open ieee.web pull request #90 on GitHub">
+      <img src="../cards/contribution-ieee-web.svg" alt="ieee.web — public member profiles with permanent QR codes">
+    </a>
+  </div>
+</div>
+</body>
+</html>
