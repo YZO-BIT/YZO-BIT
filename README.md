@@ -14,14 +14,14 @@
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/heatmap-mobile.svg" />
-<img src="./cards/heatmap.svg" alt="Contribution heatmap: 123 contributions across 367 days, 45 active days, longest streak 13 days." />
+<img src="./cards/heatmap.svg" alt="Contribution heatmap: 123 contributions across 368 days, 45 active days, longest streak 13 days." />
 </picture>
 </p>
 
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/activity-mobile.svg" />
-<img src="./cards/activity.svg" alt="Activity over 367 days: 123 contributions, 45 active days, longest streak 13 days, current streak 0, busiest day April 2, 2026 with 16 contributions, busiest month March with 34." />
+<img src="./cards/activity.svg" alt="Activity over 368 days: 123 contributions, 45 active days, longest streak 13 days, current streak 0, busiest day April 2, 2026 with 16 contributions, busiest month March with 34." />
 </picture>
 </p>
 
@@ -60,7 +60,7 @@
 
 <ul>
 <li><strong>Role</strong> — Technical Head at IEEE Student Branch GEHU. Focused on systems, algorithms and applied machine learning.</li>
-<li><strong>Activity</strong> — 123 contributions across 367 days, 45 active days, longest streak 13 days.</li>
+<li><strong>Activity</strong> — 123 contributions across 368 days, 45 active days, longest streak 13 days.</li>
 <li><strong>Achievements</strong> — TCS CodeVita S13, top 9 percent. SAARTHI25 National Hackathon, 16th of 200 plus teams, AI Accessibility track, top 30 nationwide. Graphathon, 14th of 100 teams, top 50 at the 48-hour checkpoint. State-Level Machine Learning Challenge, 7th place.</li>
 <li><strong>Original projects</strong> — SmartSlot, academic timetable and room-scheduling platform, team project with backend contribution, built with Java, Spring Boot, PostgreSQL and React. Device Fault Detection, XGBoost classifier over 47 numerical features with five-fold cross-validation, built with Python, XGBoost and Scikit-learn.</li>
 <li><strong>Contributions</strong> — MemSim, public commit that is not merged to upstream main, adding the Optimal page-replacement policy and expanded C++20 engine tests, using C++20 and CMake. SAARTHI-26, initial frontend contribution for the hackathon portal, using React 19, TypeScript and Vite. ieee.web, merged pull request number 90 adding public member profiles with permanent QR codes, using Next.js, React, QR and Express.</li>
