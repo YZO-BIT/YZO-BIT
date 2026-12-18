@@ -242,7 +242,8 @@ def test_text_column_and_portrait_stay_inside_the_canvas(animated: str) -> None:
     assert render_hero.PORTRAIT_X + render_hero.PORTRAIT_SIZE <= 880 - 18
 
     blocks = text_blocks(animated)
-    assert len(blocks) == 6
+    assert len(blocks) == 5
+    assert not any(content.startswith("TECHNICAL HEAD") for content, _, _ in blocks)
     for content, _element, (left, top, right, bottom) in blocks:
         assert left >= 40, content
         assert right <= 470, content  # portrait starts at x=510
@@ -314,8 +315,6 @@ def test_text_alignment_is_anchored(animated: str) -> None:
         content = "".join(element.itertext())
         if content in {"Yash", "Gudiyal"}:
             xs.setdefault("name", []).append(float(element.get("x", "0")))
-        elif content.startswith("TECHNICAL HEAD"):
-            xs.setdefault("role", []).append(float(element.get("x", "0")))
         elif content.startswith("Systems, Algorithms"):
             xs.setdefault("focus", []).append(float(element.get("x", "0")))
         elif content.startswith("C/C++"):
@@ -323,7 +322,7 @@ def test_text_alignment_is_anchored(animated: str) -> None:
         elif content.startswith("TCS CODEVITA S13"):
             xs.setdefault("rank", []).append(float(element.get("x", "0")))
     assert xs["name"] == [48.0, 42.0]
-    assert xs["role"] == [62.0]
+    assert "role" not in xs
     assert xs["focus"] == [48.0]
     assert xs["stack"] == [48.0]
     assert xs["rank"] == [48.0]
@@ -361,17 +360,27 @@ def test_source_portrait_hash_is_pinned() -> None:
     )
 
 
+def test_no_orphaned_accent_marker_remains(animated: str) -> None:
+    """The blue square once introduced the removed role line; only the surface remains."""
+    rects = list(ET.fromstring(animated).iter(f"{SVG_NS}rect"))
+    assert len(rects) == 1
+    assert rects[0].get("width") == "880" and rects[0].get("height") == "440"
+    assert "#304ffe" in animated  # the rank detail keeps its accent colour
+    assert 'rx="1"' not in animated
+
+
 def test_confirmed_copy_present(animated: str) -> None:
     assert ">Yash<" in animated
     assert ">Gudiyal<" in animated
     for text in (
-        "TECHNICAL HEAD \u00b7 IEEE STUDENT BRANCH GEHU",
         "Systems, Algorithms &amp; Applied ML",
         "C/C++ \u00b7 Python \u00b7 TypeScript \u00b7 Java",
         "TCS CODEVITA S13",
         "TOP 9%",
     ):
         assert text in animated
+    assert "TECHNICAL HEAD" not in animated
+    assert "IEEE STUDENT BRANCH GEHU" not in animated
 
 
 def test_build_is_deterministic(rows: list[str], animated: str) -> None:

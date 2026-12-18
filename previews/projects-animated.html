@@ -18,7 +18,8 @@
   .heading img { display: block; width: 100%; height: auto; }
   .cards { display: flex; gap: 16px; align-items: stretch; }
   .project { display: block; flex: 1 1 0; min-width: 0; border-radius: 14px; }
-  .project img { display: block; width: 100%; height: auto; }
+  .project--full { flex: 0 0 100%; }
+  .project picture, .project img { display: block; width: 100%; height: auto; }
   .project:focus-visible { outline: 2px solid #f1f1ed; outline-offset: 3px; }
   @media (max-width: 600px) {
     body { padding: 16px; }
@@ -34,12 +35,24 @@
   </div>
   <div class="cards">
     <a class="project" href="https://github.com/YZO-BIT/SmartSlot" aria-label="Open SmartSlot on GitHub">
-      <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room-scheduling platform">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../cards/project-smartslot-mobile.svg">
+        <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room scheduling team project">
+      </picture>
     </a>
     <a class="project" href="https://github.com/YZO-BIT/Ml-Alrieeena" aria-label="Open Device Fault Detection on GitHub">
-      <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — XGBoost classifier for faulty devices">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../cards/project-device-fault-detection-mobile.svg">
+        <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — binary classification with XGBoost">
+      </picture>
     </a>
   </div>
+  <a class="project project--full" href="https://github.com/YZO-BIT/mini-cache" aria-label="Open mini-cache on GitHub">
+    <picture>
+      <source media="(max-width: 767px)" srcset="../cards/project-mini-cache-mobile.svg">
+      <img src="../cards/project-mini-cache.svg" alt="mini-cache — thread-safe C++17 in-memory cache library">
+    </picture>
+  </a>
 </main>
 </body>
 </html>

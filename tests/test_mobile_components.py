@@ -47,11 +47,12 @@ DESKTOP_HASHES = {
     "cards/contribution-memsim.svg": "E5B4DF7428A575672DE7CEFD5C3E599D27AAAED687B482A0DB52E39ED8EE0755",
     "cards/contribution-saarthi.svg": "6F79348154F148751B3B06C7544DDD8A35DE38298D00A1B0EA90C5C81C85FE05",
     "cards/contributions-heading.svg": "0674A8969A6D9F81E921B18176F41BB7C6A4B6CC3B5FA8DD099450FC24B65BCB",
-    "cards/hero.svg": "DACD250CC1607CFC21D351D7E9ECA490A6E78010600574900923096281EFB081",
-    "cards/project-device-fault-detection.svg": "A3716EFA87C437D2208AF52993ADB8957EC9B08777E2B3762090083264262135",
-    "cards/projects-heading.svg": "7D5D930F2A2550CEA4EF595DE34286C28E3840FD1FD8140D37A0677F1AE1DA9E",
-    "cards/project-smartslot.svg": "C8CA1630370D0DD4C570D6E6C92646630A3F4517BF9429DB5654185EB66BCE68",
-    "cards/skills.svg": "81787DF456ED84552A927BFC8B81E481E42B43D1EE1869E36A2EBC752E2C6E15",
+    "cards/hero.svg": "05D48B90E7289E13D295DE9C0D75567B961D4732FF2E90E74FC98FE4413E5524",
+    "cards/project-device-fault-detection.svg": "1BE9DD6A6D797FF74AFCD731942DAF3606A3DF0196323681D92A7E7C40D28BB3",
+    "cards/projects-heading.svg": "3C23411EC94936CD5AA188AE60FC75C63F0D43894B6EF41ACCC3E785075ADDE6",
+    "cards/project-mini-cache.svg": "CAD4B30FE4C7154C0D9EE4D82312DFA4831707042E11D72CB3B9CB6D7A8A0AFB",
+    "cards/project-smartslot.svg": "6C76CB4E3D246C680E70B3DD8180FC12062319F1E2F643DD2BD0B84DC6548377",
+    "cards/skills.svg": "8DF8B321C4DC451E15D6032F27EA87D512FECD1CAA3A5CE5861028B226C2BC91",
 }
 
 MOBILE_FILES = {
@@ -270,6 +271,14 @@ def test_mobile_svgs_have_no_scripts_or_external_requests(
         assert "@import" not in lowered, name
 
 
+def test_mobile_hero_has_no_orphaned_accent_marker(animated: dict[str, str]) -> None:
+    rects = list(ET.fromstring(animated["hero"]).iter(f"{SVG_NS}rect"))
+    assert len(rects) == 1
+    assert rects[0].get("width") == "440" and rects[0].get("height") == "690"
+    assert 'rx="1"' not in animated["hero"]
+    assert "TECHNICAL HEAD" not in animated["hero"]
+
+
 def test_hero_reuses_the_exact_approved_portrait_rows(
     animated: dict[str, str], portrait_rows: list[str]
 ) -> None:
@@ -422,8 +431,43 @@ def test_skill_classifications_and_entries_match_desktop(
             parsed.append((label, skills))
         return parsed
 
-    assert categories(mobile) == categories(desktop)
-    assert sum(len(skills) for _label, skills in categories(mobile)) == 28
+    desktop_cats = categories(desktop)
+    mobile_cats = categories(mobile)
+    assert mobile_cats == desktop_cats
+    assert [label for label, _ in desktop_cats] == [
+        "PROGRAMMING",
+        "AI & MACHINE LEARNING",
+        "WEB DEVELOPMENT",
+        "CORE AREAS",
+        "OPERATING SYSTEMS",
+        "DATABASES",
+        "TOOLS & PLATFORMS",
+    ]
+    all_skills = [s for _label, skills in desktop_cats for s in skills]
+    assert len(all_skills) == 68
+    assert len(set(all_skills)) == 68
+    # skills requested for the toolkit expansion
+    for required in [
+        "Python", "C", "C++", "Java", "JavaScript", "TypeScript", "HTML", "CSS", "SQL",
+        "Machine Learning", "Deep Learning", "NLP", "Computer Vision",
+        "Reinforcement Learning", "Generative AI", "LLMs", "Prompt Engineering",
+        "PyTorch", "Scikit-learn", "Pandas", "NumPy", "OpenCV",
+        "React", "React Native", "Next.js", "Node.js", "Express.js", "Flask",
+        "Django", "FastAPI", "Spring Boot", "REST APIs",
+        "Data Structures & Algorithms", "DBMS", "Software Development",
+        "Data Analytics", "Testing", "JWT", "RBAC", "API Integration",
+        "Windows", "Linux (Ubuntu)",
+        "MySQL", "PostgreSQL", "MongoDB", "Neo4j", "Oracle Database", "Firebase",
+        "Git", "GitHub", "VS Code", "Cisco Packet Tracer", "Google Workspace",
+        "Microsoft Office", "Canva", "Cloudinary", "Vercel",
+    ]:
+        assert required in all_skills, required
+    # previously approved skills preserved without duplication
+    for extra in [
+        "TensorFlow", "XGBoost", "TF-IDF", "ARIMA/SARIMA", "OOP", "Database design",
+        "Low-latency system design", "Agile/Scrum", "Docker", "Postman", "CMake",
+    ]:
+        assert all_skills.count(extra) == 1, extra
     assert "CORE STACK" in _text(mobile)
     assert "C/C++, Python, TypeScript, Java" in _text(mobile)
 
@@ -499,7 +543,7 @@ def test_animations_complete_in_bounded_time_from_a_visible_final_state(
         "heatmap": (1.64, 0.30, 1.94),
         "activity": (1.26, 0.50, 1.76),
         "achievements": (0.62, 0.40, 1.02),
-        "skills": (0.70, 0.42, 1.12),
+        "skills": (0.94, 0.42, 1.36),
     }
     for name, (span, duration, total) in expected.items():
         svg = animated[name]

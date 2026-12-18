@@ -48,7 +48,6 @@ PORTRAIT = ROOT / "data" / "portrait-ascii.txt"
 OUTPUT = ROOT / "cards" / "hero.svg"
 
 DISPLAY_NAME = "Yash Gudiyal"
-ROLE = "TECHNICAL HEAD · IEEE STUDENT BRANCH GEHU"
 FOCUS = "Systems, Algorithms & Applied ML"
 STACK = "C/C++ · Python · TypeScript · Java"
 RANK = "TCS CODEVITA S13"
@@ -60,15 +59,16 @@ RANK_DETAIL = "TOP 9%"
 # embedded font outlines, then confirmed against Chrome's rendered bounds).
 NAME_SIZE = 108
 NAME_TRACK = -2
+# Shifted up after removing the role tag to keep the hero composition balanced.
 NAME_LINES = (
-    ("Yash", False, 48, 180),
-    ("Gudiyal", True, 42, 280),
+    ("Yash", False, 48, 156),
+    ("Gudiyal", True, 42, 256),
 )
 # Focus drops to Geist Regular so it no longer competes with the italic name.
 FOCUS_SIZE = 21
-FOCUS_Y = 338
-STACK_Y = 372
-RANK_Y = 400
+FOCUS_Y = 326
+STACK_Y = 360
+RANK_Y = 394
 
 PORTRAIT_X = 510
 PORTRAIT_Y = 44
@@ -135,7 +135,6 @@ def build_hero(rows: list[str], static: bool = False) -> str:
             ".reveal{animation:none!important;opacity:1!important}}"
         )
 
-    role = escape(ROLE)
     name = []
     for text, italic, x, baseline in NAME_LINES:
         style = ' font-style="italic"' if italic else ""
@@ -148,8 +147,6 @@ def build_hero(rows: list[str], static: bool = False) -> str:
 
     body = f"""
 <rect width="{CARD_WIDTH}" height="{CARD_HEIGHT}" rx="{RADIUS}" fill="{PAPER}"/>
-<rect x="48" y="46" width="6" height="6" rx="1" fill="{ACCENT}"/>
-<text x="62" y="54" font-family="{MONO}" font-size="11.5" letter-spacing="1.1" fill="{MUTED}">{role}</text>
 {name_markup}
 <text x="48" y="{FOCUS_Y}" font-family="{GEIST}" font-size="{FOCUS_SIZE}" fill="{INK}">{escape(FOCUS)}</text>
 <text x="48" y="{STACK_Y}" font-family="{GEIST}" font-size="15" fill="{INK}">{escape(STACK)}</text>
@@ -158,7 +155,7 @@ def build_hero(rows: list[str], static: bool = False) -> str:
 """.strip()
 
     label = (
-        f"{DISPLAY_NAME}, Technical Head at IEEE Student Branch GEHU. Focused on "
+        f"{DISPLAY_NAME}. Focused on "
         "systems, algorithms and applied machine learning. TCS CodeVita S13 top 9 percent."
     )
     return svg_document(CARD_WIDTH, CARD_HEIGHT, body, css, label)

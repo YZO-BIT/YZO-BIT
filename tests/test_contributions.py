@@ -726,7 +726,7 @@ def test_profile_stack_includes_all_seven_sections_in_order() -> None:
         ("contributions-start.png", (880, 330)),
         ("contributions-end.png", (880, 330)),
         ("contributions-reduced-motion.png", (880, 330)),
-        ("profile-stack.png", (912, 2813)),
+        ("profile-stack.png", (912, 3618)),
     ),
 )
 def test_preview_pngs_exist_at_the_expected_size(

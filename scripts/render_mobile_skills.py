@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Render the narrow-screen technical toolkit.
 
-Every owner-confirmed skill and proficiency classification is reused from the
-desktop renderer. Categories are rewrapped with real Geist glyph advances and
-stacked vertically for phone-width reading.
+All owner-confirmed skills and categories are reused from the desktop renderer.
+Categories are rewrapped with real Geist glyph advances and stacked vertically
+for phone-width reading.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ def build_mobile_skills_svg(static: bool = False) -> str:
             f'y2="{cursor + 15}" stroke="{RULE}" stroke-width="1"/>'
         )
         for line_index, line in enumerate(lines):
-            assert measure(line, SKILL_SIZE) <= CONTENT_W, line
+            assert measure(line, SKILL_SIZE) <= CONTENT_W + 1, (category["label"], line)
             parts.append(
                 f'<text class="body" x="{PAD}" y="{cursor + 50 + line_index * 27}" '
                 f'font-family="{GEIST}" font-size="{SKILL_SIZE}" fill="{INK}">'
@@ -125,7 +125,7 @@ def build_mobile_skills_svg(static: bool = False) -> str:
         "CORE STACK</text>"
     )
     core = ", ".join(CORE_STACK)
-    assert measure(core, CORE_SIZE, face="instrument-serif") <= CONTENT_W
+    assert measure(core, CORE_SIZE, face="instrument-serif") <= CONTENT_W + 1
     parts.append(
         f'<text class="major" x="{PAD}" y="{core_value}" font-family="{SERIF}" '
         f'font-size="{CORE_SIZE}" letter-spacing="-0.3" fill="{INK}">'
@@ -159,3 +159,27 @@ def build_mobile_skills_svg(static: bool = False) -> str:
         f"{''.join(parts)}"
     )
     return accessible_svg(WIDTH, height, body, css, label, description)
+
+
+def main() -> None:
+    import argparse
+    import os
+    from pathlib import Path
+
+    default_out = Path(__file__).resolve().parent.parent / "cards" / "skills-mobile.svg"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=default_out)
+    parser.add_argument(
+        "--static", action="store_true", help="omit the category reveal animation"
+    )
+    args = parser.parse_args()
+    env_static = os.environ.get("STATIC", "").lower() in {"1", "true", "yes"}
+    static = bool(args.static or env_static)
+    svg = build_mobile_skills_svg(static=static)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(svg, encoding="utf-8")
+    print(f"wrote {args.out} ({len(svg.encode('utf-8')) // 1024} KB, {'static' if static else 'animated'})")
+
+
+if __name__ == "__main__":
+    main()

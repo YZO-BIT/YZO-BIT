@@ -66,6 +66,17 @@ python scripts/render_mobile.py
 heatmap and activity mobile cards are contribution-driven; the other three use
 the approved portrait and copy.
 
+The narrow-screen skills and project cards can be regenerated on their own, which
+leaves the contribution-driven and hero assets untouched:
+
+```bash
+python scripts/render_mobile_skills.py
+python scripts/render_mobile_projects.py
+```
+
+`render_projects.py` also draws the mini-cache architecture diagram from
+`cache_diagram()`; `render_mobile_projects.py` stacks the same flow vertically.
+
 The four contribution-driven desktop and mobile cards are also available
 through the single dynamic entry point:
 

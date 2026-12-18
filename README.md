@@ -7,7 +7,7 @@
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/hero-mobile.svg" />
-<img src="./cards/hero.svg" alt="Yash Gudiyal, Technical Head at IEEE Student Branch GEHU. Focused on systems, algorithms and applied machine learning. TCS CodeVita S13 top 9 percent." />
+<img src="./cards/hero.svg" alt="Yash Gudiyal. Focused on systems, algorithms and applied machine learning. TCS CodeVita S13 top 9 percent." />
 </picture>
 </p>
 
@@ -35,7 +35,7 @@
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/skills-mobile.svg" />
-<img src="./cards/skills.svg" alt="Technical skills. Core stack: C and C++, Python, TypeScript, Java. Used in production: FastAPI, React, Spring Boot, PostgreSQL, OpenCV, JWT and RBAC, REST APIs. Strong: JavaScript, Node.js, Pandas, NumPy, Scikit-learn, PyTorch, Git." />
+<img src="./cards/skills.svg" alt="Technical skills. Core stack: C and C++, Python, TypeScript, Java. Programming: Python, C, C++, Java, JavaScript, TypeScript, HTML, CSS, SQL. AI and machine learning: Machine Learning, Deep Learning, NLP, Computer Vision, Reinforcement Learning, Generative AI, LLMs, Prompt Engineering, PyTorch, Scikit-learn, Pandas, NumPy, OpenCV, TensorFlow, XGBoost, TF-IDF, ARIMA and SARIMA. Web development: React, React Native, Next.js, Node.js, Express.js, Flask, Django, FastAPI, Spring Boot, REST APIs. Core areas: Data Structures and Algorithms, DBMS, Software Development, Data Analytics, Testing, JWT, RBAC, API Integration, OOP, Database design, low-latency system design, Agile and Scrum. Operating systems: Windows, Linux (Ubuntu). Databases: MySQL, PostgreSQL, MongoDB, Neo4j, Oracle Database, Firebase. Tools and platforms: Git, GitHub, VS Code, Cisco Packet Tracer, Google Workspace, Microsoft Office, Canva, Cloudinary, Vercel, Docker, Postman, CMake." />
 </picture>
 </p>
 
@@ -44,7 +44,11 @@
 </p>
 
 <p align="left">
-<a href="https://github.com/YZO-BIT/SmartSlot"><img src="./cards/project-smartslot.svg" width="414" alt="SmartSlot, full-stack systems project: academic timetable and room-scheduling platform with approval workflows and an interactive React weekly booking grid. Java, Spring Boot, PostgreSQL, React. Team project, backend contribution." /></a> &nbsp;&nbsp;&nbsp;<a href="https://github.com/YZO-BIT/Ml-Alrieeena"><img src="./cards/project-device-fault-detection.svg" width="414" alt="Device Fault Detection, applied machine learning project: XGBoost classifier using 47 numerical features, feature preprocessing and five-fold cross-validation to detect faulty devices. Python, XGBoost, Scikit-learn. Machine learning project." /></a>
+<a href="https://github.com/YZO-BIT/SmartSlot"><picture><source media="(max-width: 767px)" srcset="./cards/project-smartslot-mobile.svg" /><img src="./cards/project-smartslot.svg" width="414" alt="SmartSlot, Full-Stack Systems, Team project: academic timetable and room scheduling with conflict detection, booking limits, capacity checks and HOD approval workflows. Contributed to the backend. Java, Spring Boot, PostgreSQL, React." /></picture></a> &nbsp;&nbsp;&nbsp;<a href="https://github.com/YZO-BIT/Ml-Alrieeena"><picture><source media="(max-width: 767px)" srcset="./cards/project-device-fault-detection-mobile.svg" /><img src="./cards/project-device-fault-detection.svg" width="414" alt="Device Fault Detection, applied machine learning project: binary classification using 47 numerical features, feature engineering, power transformation, robust scaling, variance-based selection and XGBoost. Python, XGBoost, Scikit-learn." /></picture></a>
+</p>
+
+<p align="left">
+<a href="https://github.com/YZO-BIT/mini-cache"><picture><source media="(max-width: 767px)" srcset="./cards/project-mini-cache-mobile.svg" /><img src="./cards/project-mini-cache.svg" width="844" alt="mini-cache, systems programming project: a thread-safe, in-memory C++17 cache library with per-entry TTL, capacity and approximate memory limits, configurable LRU, LFU and FIFO eviction policies, and single-flight loading, with build, test and benchmark instructions. The card includes an architecture diagram: lookup, hit or miss, single-flight loader, store, then eviction. C++17, CMake, Concurrency, Caching." /></picture></a>
 </p>
 
 <p align="left">
@@ -59,12 +63,12 @@
 <summary>Text summary of this profile</summary>
 
 <ul>
-<li><strong>Role</strong> — Technical Head at IEEE Student Branch GEHU. Focused on systems, algorithms and applied machine learning.</li>
+<li><strong>Focus</strong> — Systems, algorithms and applied machine learning.</li>
 <li><strong>Activity</strong> — 124 contributions across 369 days, 46 active days, longest streak 13 days.</li>
 <li><strong>Achievements</strong> — TCS CodeVita S13, top 9 percent. SAARTHI25 National Hackathon, 16th of 200 plus teams, AI Accessibility track, top 30 nationwide. Graphathon, 14th of 100 teams, top 50 at the 48-hour checkpoint. State-Level Machine Learning Challenge, 7th place.</li>
-<li><strong>Original projects</strong> — SmartSlot, academic timetable and room-scheduling platform, team project with backend contribution, built with Java, Spring Boot, PostgreSQL and React. Device Fault Detection, XGBoost classifier over 47 numerical features with five-fold cross-validation, built with Python, XGBoost and Scikit-learn.</li>
+<li><strong>Original projects</strong> — SmartSlot, academic timetable and room scheduling with conflict detection, booking limits, capacity checks and HOD approval workflows; team project with a backend contribution, built with Java, Spring Boot, PostgreSQL and React. Device Fault Detection, binary classification using 47 numerical features, feature engineering, power transformation, robust scaling, variance-based selection and XGBoost; built with Python, XGBoost and Scikit-learn. mini-cache, a thread-safe, in-memory C++17 cache library with per-entry TTL, capacity and approximate memory limits, configurable LRU, LFU and FIFO eviction policies, and single-flight loading, with build, test and benchmark instructions; built with C++17, CMake, concurrency and caching.</li>
 <li><strong>Contributions</strong> — MemSim, public commit that is not merged to upstream main, adding the Optimal page-replacement policy and expanded C++20 engine tests, using C++20 and CMake. SAARTHI-26, initial frontend contribution for the hackathon portal, using React 19, TypeScript and Vite. ieee.web, merged pull request number 90 adding public member profiles with permanent QR codes, using Next.js, React, QR and Express.</li>
-<li><strong>Skills</strong> — Core stack: C and C++, Python, TypeScript, Java. Also FastAPI, React, Spring Boot, PostgreSQL, OpenCV, JWT and RBAC, REST APIs, JavaScript, Node.js, Pandas, NumPy, Scikit-learn, PyTorch and Git.</li>
+<li><strong>Skills</strong> — Core stack: C and C++, Python, TypeScript, Java. Programming: Python, C, C++, Java, JavaScript, TypeScript, HTML, CSS, SQL. AI and machine learning: Machine Learning, Deep Learning, NLP, Computer Vision, Reinforcement Learning, Generative AI, LLMs, Prompt Engineering, PyTorch, Scikit-learn, Pandas, NumPy, OpenCV, TensorFlow, XGBoost, TF-IDF, ARIMA/SARIMA. Web development: React, React Native, Next.js, Node.js, Express.js, Flask, Django, FastAPI, Spring Boot, REST APIs. Core areas: Data Structures and Algorithms, DBMS, Software Development, Data Analytics, Testing, JWT, RBAC, API Integration, OOP, Database design, low-latency system design, Agile and Scrum. Operating systems: Windows, Linux (Ubuntu). Databases: MySQL, PostgreSQL, MongoDB, Neo4j, Oracle Database, Firebase. Tools and platforms: Git, GitHub, VS Code, Cisco Packet Tracer, Google Workspace, Microsoft Office, Canva, Cloudinary, Vercel, Docker, Postman, CMake.</li>
 </ul>
 
 </details>

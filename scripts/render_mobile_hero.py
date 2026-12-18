@@ -29,7 +29,6 @@ try:
         RANK,
         RANK_DETAIL,
         REVEAL_DURATION,
-        ROLE,
         STACK,
         load_rows,
         portrait_markup,
@@ -54,7 +53,6 @@ except ImportError:  # direct script execution
         RANK,
         RANK_DETAIL,
         REVEAL_DURATION,
-        ROLE,
         STACK,
         load_rows,
         portrait_markup,
@@ -66,12 +64,12 @@ HEIGHT = 690
 
 def build_mobile_hero(rows: list[str], static: bool = False) -> str:
     """Build the mobile hero from the approved 85-row ASCII portrait."""
-    role_head, role_branch = ROLE.split(" · ", 1)
     name_parts = []
     for text, italic, _desktop_x, _desktop_baseline in NAME_LINES:
         style = ' font-style="italic"' if italic else ""
         x = 18 if italic else 24
-        baseline = 178 if italic else 120
+        # Shifted up after removing the role tag to keep the composition balanced.
+        baseline = 154 if italic else 96
         name_parts.append(
             f'<text class="major" x="{x}" y="{baseline}" '
             f'font-family="{SERIF}"{style} font-size="50" '
@@ -83,7 +81,7 @@ def build_mobile_hero(rows: list[str], static: bool = False) -> str:
     portrait = portrait_markup(rows, static)
     portrait = portrait.replace(
         "<g ",
-        '<g transform="translate(-466 142)" ',
+        '<g transform="translate(-466 118)" ',
         1,
     )
 
@@ -99,20 +97,16 @@ def build_mobile_hero(rows: list[str], static: bool = False) -> str:
 
     body = f"""
 <rect width="{WIDTH}" height="{HEIGHT}" rx="{RADIUS}" fill="{PAPER}"/>
-<rect x="24" y="24" width="7" height="7" rx="1" fill="{ACCENT}"/>
-<text class="metadata" x="39" y="32" font-family="{MONO}" font-size="15.5" letter-spacing="0.8" fill="{MUTED}">{escape(role_head)} ·</text>
-<text class="metadata" x="39" y="54" font-family="{MONO}" font-size="15.5" letter-spacing="0.8" fill="{MUTED}">{escape(role_branch)}</text>
 {"".join(name_parts)}
 {portrait}
-<text class="body" x="24" y="585" font-family="{GEIST}" font-size="20" fill="{INK}">{escape(FOCUS)}</text>
-<text class="body" x="24" y="622" font-family="{GEIST}" font-size="19" fill="{INK}">{escape(STACK)}</text>
-<text class="metadata" x="24" y="660" font-family="{MONO}" font-size="16" letter-spacing="0.7" fill="{MUTED}">{escape(RANK)} (<tspan fill="{ACCENT}">{escape(RANK_DETAIL)}</tspan>)</text>
+<text class="body" x="24" y="561" font-family="{GEIST}" font-size="20" fill="{INK}">{escape(FOCUS)}</text>
+<text class="body" x="24" y="598" font-family="{GEIST}" font-size="19" fill="{INK}">{escape(STACK)}</text>
+<text class="metadata" x="24" y="636" font-family="{MONO}" font-size="16" letter-spacing="0.7" fill="{MUTED}">{escape(RANK)} (<tspan fill="{ACCENT}">{escape(RANK_DETAIL)}</tspan>)</text>
 """.strip()
 
     label = (
-        "Yash Gudiyal, Technical Head at IEEE Student Branch GEHU. Focused on "
-        "systems, algorithms and applied machine learning. TCS CodeVita S13 "
-        "top 9 percent."
+        "Yash Gudiyal. Focused on systems, algorithms and applied machine "
+        "learning. TCS CodeVita S13 top 9 percent."
     )
     return svg_document(WIDTH, HEIGHT, body, css, label)
 

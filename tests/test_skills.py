@@ -1,8 +1,8 @@
 """Focused checks for the editorial technical-skills section.
 
-The skills copy is owner-confirmed, so these tests pin the exact 28 entries,
-the core stack, the colour/contrast contract, measured wrapping, grid spacing
-and the animation/static fallbacks.
+The skills copy is owner-confirmed, so these tests pin every entry across the
+seven technical-domain categories, the core stack, the colour/contrast
+contract, measured wrapping, grid spacing and the animation/static fallbacks.
 """
 
 from __future__ import annotations
@@ -39,52 +39,148 @@ FONT_FILES = {
 
 EXPECTED = (
     (
-        "USED IN PRODUCTION",
+        "PROGRAMMING",
         "#304ffe",
         (
-            "FastAPI",
-            "React.js",
-            "Spring Boot",
-            "PostgreSQL",
+            "Python",
+            "C",
+            "C++",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "HTML",
+            "CSS",
+            "SQL",
+        ),
+    ),
+    (
+        "AI & MACHINE LEARNING",
+        "#f03830",
+        (
+            "Machine Learning",
+            "Deep Learning",
+            "NLP",
+            "Computer Vision",
+            "Reinforcement Learning",
+            "Generative AI",
+            "LLMs",
+            "Prompt Engineering",
+            "PyTorch",
+            "Scikit-learn",
+            "Pandas",
+            "NumPy",
             "OpenCV",
-            "JWT/RBAC",
+            "TensorFlow",
+            "XGBoost",
+            "TF-IDF",
+            "ARIMA/SARIMA",
+        ),
+    ),
+    (
+        "WEB DEVELOPMENT",
+        "#ffc928",
+        (
+            "React",
+            "React Native",
+            "Next.js",
+            "Node.js",
+            "Express.js",
+            "Flask",
+            "Django",
+            "FastAPI",
+            "Spring Boot",
             "REST APIs",
         ),
     ),
     (
-        "STRONG",
-        "#f03830",
-        (
-            "Python",
-            "JavaScript",
-            "Java",
-            "C++",
-            "Node.js",
-            "Pandas",
-            "NumPy",
-            "Scikit-learn",
-            "PyTorch",
-            "Git",
-        ),
-    ),
-    (
-        "FAMILIAR",
-        "#ffc928",
-        ("TensorFlow", "NLP/TF-IDF", "ARIMA/SARIMA", "Docker", "Postman"),
-    ),
-    (
-        "CONCEPTS",
+        "CORE AREAS",
         "#30a14e",
         (
-            "Low-latency system design",
-            "JWT/RBAC auth",
+            "Data Structures & Algorithms",
+            "DBMS",
+            "Software Development",
+            "Data Analytics",
+            "Testing",
+            "JWT",
+            "RBAC",
+            "API Integration",
             "OOP",
-            "DSA",
             "Database design",
+            "Low-latency system design",
             "Agile/Scrum",
         ),
     ),
+    (
+        "OPERATING SYSTEMS",
+        "#6b6b6b",
+        ("Windows", "Linux (Ubuntu)"),
+    ),
+    (
+        "DATABASES",
+        "#304ffe",
+        (
+            "MySQL",
+            "PostgreSQL",
+            "MongoDB",
+            "Neo4j",
+            "Oracle Database",
+            "Firebase",
+        ),
+    ),
+    (
+        "TOOLS & PLATFORMS",
+        "#f03830",
+        (
+            "Git",
+            "GitHub",
+            "VS Code",
+            "Cisco Packet Tracer",
+            "Google Workspace",
+            "Microsoft Office",
+            "Canva",
+            "Cloudinary",
+            "Vercel",
+            "Docker",
+            "Postman",
+            "CMake",
+        ),
+    ),
 )
+
+# Skills requested for the expansion, by category, plus the previously approved
+# skills that must survive without duplication.
+REQUESTED = {
+    "PROGRAMMING": (
+        "Python", "C", "C++", "Java", "JavaScript", "TypeScript", "HTML", "CSS", "SQL",
+    ),
+    "AI & MACHINE LEARNING": (
+        "Machine Learning", "Deep Learning", "NLP", "Computer Vision",
+        "Reinforcement Learning", "Generative AI", "LLMs", "Prompt Engineering",
+        "PyTorch", "Scikit-learn", "Pandas", "NumPy", "OpenCV",
+    ),
+    "WEB DEVELOPMENT": (
+        "React", "React Native", "Next.js", "Node.js", "Express.js", "Flask",
+        "Django", "FastAPI", "Spring Boot", "REST APIs",
+    ),
+    "CORE AREAS": (
+        "Data Structures & Algorithms", "DBMS", "Software Development",
+        "Data Analytics", "Testing", "JWT", "RBAC", "API Integration",
+    ),
+    "OPERATING SYSTEMS": ("Windows", "Linux (Ubuntu)"),
+    "DATABASES": (
+        "MySQL", "PostgreSQL", "MongoDB", "Neo4j", "Oracle Database", "Firebase",
+    ),
+    "TOOLS & PLATFORMS": (
+        "Git", "GitHub", "VS Code", "Cisco Packet Tracer", "Google Workspace",
+        "Microsoft Office", "Canva", "Cloudinary", "Vercel",
+    ),
+}
+PRESERVED = {
+    "AI & MACHINE LEARNING": ("TensorFlow", "XGBoost", "TF-IDF", "ARIMA/SARIMA"),
+    "CORE AREAS": ("OOP", "Database design", "Low-latency system design", "Agile/Scrum"),
+    "TOOLS & PLATFORMS": ("Docker", "Postman", "CMake"),
+}
+SKILL_COUNT = 68
 
 CORE = "C/C++, Python, TypeScript, Java"
 
@@ -222,19 +318,45 @@ def skill_lines(group: ET.Element) -> list[str]:
 # --- content --------------------------------------------------------------
 
 
-def test_exactly_28_skills_across_four_categories(
+def test_confirmed_skills_across_seven_categories(
     categories: list[ET.Element],
 ) -> None:
-    assert len(categories) == 4
-    assert sum(len(category["skills"]) for category in render_skills.CATEGORIES) == 28
+    assert len(categories) == len(EXPECTED) == 7
+    assert (
+        sum(len(category["skills"]) for category in render_skills.CATEGORIES)
+        == SKILL_COUNT
+    )
     rendered = [
         skill
         for group in categories
         for line in skill_lines(group)
         for skill in line.split(render_skills.SEPARATOR)
     ]
-    assert len(rendered) == 28
-    assert len(set(rendered)) == 28
+    assert len(rendered) == SKILL_COUNT
+    assert len(set(rendered)) == SKILL_COUNT
+
+
+def test_requested_and_preserved_skills_are_present_exactly_once() -> None:
+    by_label = {category["label"]: category["skills"] for category in render_skills.CATEGORIES}
+    assert set(by_label) == set(REQUESTED)
+    everything = [skill for skills in by_label.values() for skill in skills]
+    for label, skills in REQUESTED.items():
+        for skill in skills:
+            assert skill in by_label[label], (label, skill)
+    for label, skills in PRESERVED.items():
+        for skill in skills:
+            assert skill in by_label[label], (label, skill)
+    for skill in everything:
+        assert everything.count(skill) == 1, skill
+    requested = sum(len(skills) for skills in REQUESTED.values())
+    preserved = sum(len(skills) for skills in PRESERVED.values())
+    assert requested + preserved == SKILL_COUNT
+
+
+def test_categories_are_technical_domains_not_proficiency_tiers() -> None:
+    labels = " ".join(category["label"] for category in render_skills.CATEGORIES).lower()
+    for tier in ("strong", "familiar", "production", "beginner", "intermediate", "expert", "concepts"):
+        assert tier not in labels, tier
 
 
 def test_category_assignments_and_order(categories: list[ET.Element]) -> None:
@@ -278,8 +400,10 @@ def test_no_percentages_years_or_rating_decorations(animated: str) -> None:
     text = " ".join(
         "".join(element.itertext()) for element in ET.fromstring(animated).iter(f"{SVG_NS}text")
     ).lower()
-    for banned in ("%", "years", "year", "star", "rating", "progress", "expert", "advanced"):
+    for banned in ("%",):
         assert banned not in text
+    for word in ("year", "years", "star", "stars", "rating", "progress", "expert", "advanced"):
+        assert not re.search(rf"\b{word}\b", text), word
     for arrow in ("→", "←", "›", "»", "➜", "↗"):
         assert arrow not in animated
     assert "href" not in animated
@@ -347,17 +471,18 @@ def test_font_coverage_for_every_rendered_string(animated: str) -> None:
 
 
 def test_wrapping_uses_measured_advances(categories: list[ET.Element]) -> None:
-    for group, (_, _, skills) in zip(categories, EXPECTED):
-        expected = render_skills.wrap_skills(skills, render_skills.SKILL_SIZE, render_skills.COL_W)
+    for group, category, (_, _, skills) in zip(categories, render_skills.CATEGORIES, EXPECTED):
+        limit = render_skills.category_width(category)
+        expected = render_skills.wrap_skills(skills, render_skills.SKILL_SIZE, limit)
         assert skill_lines(group) == expected
+        assert len(expected) <= 6
         for index, line in enumerate(expected):
-            assert render_skills.measure(line, render_skills.SKILL_SIZE) <= render_skills.COL_W
+            assert render_skills.measure(line, render_skills.SKILL_SIZE) <= limit
             if index + 1 < len(expected):
                 candidate = line + render_skills.SEPARATOR + expected[index + 1].split(
                     render_skills.SEPARATOR
                 )[0]
-                assert render_skills.measure(candidate, render_skills.SKILL_SIZE) > render_skills.COL_W
-        assert len(expected) <= 3
+                assert render_skills.measure(candidate, render_skills.SKILL_SIZE) > limit
 
 
 def test_no_clipping_and_everything_inside_the_canvas(animated: str) -> None:
@@ -369,13 +494,14 @@ def test_no_clipping_and_everything_inside_the_canvas(animated: str) -> None:
 
 
 def test_skill_text_stays_inside_its_column(categories: list[ET.Element]) -> None:
-    for group in categories:
+    for group, category in zip(categories, render_skills.CATEGORIES):
         square = group.find(f"{SVG_NS}rect")
         column_x = float(square.get("x"))
+        width = render_skills.category_width(category)
         for element in group.iter(f"{SVG_NS}text"):
             left, _, right, _ = ink_bounds(element)
             assert left >= column_x - 1
-            assert right <= column_x + render_skills.COL_W + 1
+            assert right <= column_x + width + 1
 
 
 def test_text_blocks_do_not_overlap(categories: list[ET.Element]) -> None:
@@ -386,12 +512,13 @@ def test_text_blocks_do_not_overlap(categories: list[ET.Element]) -> None:
         ]
         for (first, box), (second, other) in zip(boxes, boxes[1:]):
             assert box[3] <= other[1], f"{first} overlaps {second}"
-    # The footer clears the lower category row.
+    # The footer clears the last category row.
     root = ET.fromstring(render_skills.build_skills_svg(static=True))
     lower = max(
-        ink_bounds(element)[3]
-        for element in root.iter(f"{SVG_NS}text")
-        if float(element.get("y", "0")) > 250 and float(element.get("y", "0")) < 350
+        ink_bounds(text)[3]
+        for group in root.iter(f"{SVG_NS}g")
+        if group.get("class") == "category"
+        for text in group.iter(f"{SVG_NS}text")
     )
     footer_label = [
         element
@@ -409,8 +536,8 @@ def test_single_paper_surface_with_transparent_outer_corners(
 ) -> None:
     root = ET.fromstring(animated)
     rects = list(root.iter(f"{SVG_NS}rect"))
-    # One canvas plus four accent squares.
-    assert len(rects) == 5
+    # One canvas plus one accent square per category.
+    assert len(rects) == 1 + len(EXPECTED)
     canvas = rects[0]
     assert canvas.get("width") == "880"
     assert canvas.get("height") == str(render_skills.HEIGHT)
@@ -429,23 +556,41 @@ def test_category_grid_spacing(categories: list[ET.Element]) -> None:
         positions.append(
             (float(square.get("x")), float(label.get("y")))
         )
-    expected_x = (40, 456, 40, 456)
-    assert [position[0] for position in positions] == list(expected_x)
+    expected_x = (40, 456) * 4
+    assert [position[0] for position in positions] == list(expected_x)[: len(positions)]
     assert positions[1][0] - positions[0][0] == render_skills.COL_W + render_skills.COL_GAP
     row_gap = positions[2][1] - positions[0][1]
     assert positions[3][1] - positions[1][1] == row_gap
     assert row_gap > 0
 
 
+def test_grid_has_no_empty_cell_and_last_row_spans_full_width() -> None:
+    categories = render_skills.CATEGORIES
+    assert [category.get("span") for category in categories] == [None] * 6 + [2]
+    assert render_skills.FULL_W == render_skills.WIDTH - 2 * render_skills.PAD == 800
+    assert render_skills.category_width(categories[-1]) == 800
+    assert all(
+        render_skills.category_width(category) == render_skills.COL_W
+        for category in categories[:-1]
+    )
+    positions = render_skills.category_positions()
+    assert positions[-1][0] == render_skills.PAD
+    assert positions[-1][1] > positions[-3][1]
+    # Three full two-column rows, then one full-width row.
+    assert render_skills._rows() == [[0, 1], [2, 3], [4, 5], [6]]
+
+
 def test_rules_and_squares_are_aligned(categories: list[ET.Element]) -> None:
-    for group in categories:
+    for group, category in zip(categories, render_skills.CATEGORIES):
         square = group.find(f"{SVG_NS}rect")
         label = list(group.iter(f"{SVG_NS}text"))[0]
         rule = group.find(f"{SVG_NS}line")
         label_y = float(label.get("y"))
         assert float(rule.get("y1")) == label_y + render_skills.RULE_DY
         assert float(rule.get("x1")) == float(square.get("x"))
-        assert float(rule.get("x2")) == float(square.get("x")) + render_skills.COL_W
+        assert float(rule.get("x2")) == float(square.get("x")) + render_skills.category_width(
+            category
+        )
         assert float(square.get("y")) == label_y - render_skills.SQUARE / 2 - 0.5
         assert ink_bounds(label)[0] > float(square.get("x")) + render_skills.SQUARE
         assert ink_bounds(label)[0] < float(square.get("x")) + render_skills.LABEL_TEXT_DX + 4
@@ -525,12 +670,15 @@ def test_no_script_external_requests_or_heavy_decoration(animated: str) -> None:
 def test_animation_is_one_shot_and_bounded(animated: str) -> None:
     assert "infinite" not in animated
     delays = [float(v) for v in re.findall(r"animation-delay:([\d.]+)s", animated)]
-    assert delays == [0.10, 0.30, 0.50, 0.70]
+    assert delays == [
+        pytest.approx(round(render_skills.REVEAL_START + render_skills.REVEAL_STEP * index, 2))
+        for index in range(len(EXPECTED))
+    ]
     duration = float(re.search(r"animation:rise ([\d.]+)s", animated).group(1))
     assert duration == render_skills.REVEAL_DURATION
     total = max(delays) + duration
     assert 0.8 <= total <= 1.5
-    assert total == pytest.approx(1.12)
+    assert total == pytest.approx(1.36)
 
 
 def test_reduced_motion_keeps_every_category_visible(animated: str) -> None:
@@ -549,7 +697,7 @@ def test_static_build_has_no_animation(static: str) -> None:
     groups = [
         group for group in root.iter(f"{SVG_NS}g") if group.get("class") == "category"
     ]
-    assert len(groups) == 4
+    assert len(groups) == len(EXPECTED)
     assert root.find(f"{SVG_NS}rect").get("fill") == "#f1f1ed"
 
 

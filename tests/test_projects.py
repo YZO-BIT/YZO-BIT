@@ -1,8 +1,9 @@
-"""Focused checks for the two owner-approved original-project cards.
+"""Focused checks for the three owner-approved original-project cards.
 
-The project selection is fixed: SmartSlot and Device Fault Detection only. These
-tests pin the exact copy, repository links, ownership language, two-column
-geometry, measured wrapping, contrast, accessibility, animation timing and the
+The project selection is fixed: SmartSlot and Device Fault Detection in the
+top two-column row, with mini-cache as a full-width card beneath them. These
+tests pin the exact copy, repository links, ownership language, geometry,
+measured wrapping, contrast, accessibility, animation timing and the
 byte-identical static/regeneration contract.
 """
 
@@ -45,11 +46,12 @@ APPROVED = (
         "category": "FULL-STACK SYSTEMS",
         "title": "SmartSlot",
         "description": (
-            "Academic timetable and room-scheduling platform with approval "
-            "workflows and an interactive React weekly booking grid."
+            "Academic timetable and room scheduling with conflict detection, "
+            "booking limits, capacity checks and HOD approval workflows. "
+            "Contributed to the backend."
         ),
         "stack": "Java" + SEP + "Spring Boot" + SEP + "PostgreSQL" + SEP + "React",
-        "classification": "TEAM PROJECT" + SEP + "BACKEND CONTRIBUTION",
+        "classification": "FULL-STACK SYSTEMS" + SEP + "TEAM PROJECT",
         "repo": "https://github.com/YZO-BIT/SmartSlot",
         "repo_slug": "YZO-BIT/SmartSlot",
         "accent": "#304ffe",
@@ -59,15 +61,32 @@ APPROVED = (
         "category": "APPLIED MACHINE LEARNING",
         "title": "Device Fault Detection",
         "description": (
-            "XGBoost classifier using 47 numerical features, feature "
-            "preprocessing and five-fold cross-validation to detect faulty "
-            "devices."
+            "Binary classification using 47 numerical features, feature "
+            "engineering, power transformation, robust scaling, "
+            "variance-based selection and XGBoost."
         ),
         "stack": "Python" + SEP + "XGBoost" + SEP + "Scikit-learn",
-        "classification": "MACHINE LEARNING PROJECT",
+        "classification": "APPLIED MACHINE LEARNING",
         "repo": "https://github.com/YZO-BIT/Ml-Alrieeena",
         "repo_slug": "YZO-BIT/Ml-Alrieeena",
         "accent": "#f03830",
+    },
+    {
+        "file": "project-mini-cache.svg",
+        "category": "SYSTEMS PROGRAMMING",
+        "title": "mini-cache",
+        "description": (
+            "A thread-safe, in-memory C++17 cache library with per-entry TTL, "
+            "capacity and approximate memory limits, configurable eviction "
+            "policies, and single-flight loading. Includes build, test and "
+            "benchmark instructions."
+        ),
+        "stack": "C++17" + SEP + "CMake" + SEP + "Concurrency" + SEP + "Caching",
+        "classification": "SYSTEMS PROGRAMMING",
+        "repo": "https://github.com/YZO-BIT/mini-cache",
+        "repo_slug": "YZO-BIT/mini-cache",
+        "accent": "#30a14e",
+        "layout": "full",
     },
 )
 
@@ -179,14 +198,36 @@ def texts_of(svg: str) -> list[str]:
     return ["".join(element.itertext()) for element in card_texts(svg)]
 
 
+def description_elements(svg: str, project: dict[str, object]) -> list[ET.Element]:
+    """Description lines only; full cards also contain a side architecture visual."""
+    y0 = (
+        render_projects.FULL_DESC_Y
+        if project.get("layout") == "full"
+        else render_projects.DESC_Y
+    )
+    return [
+        element
+        for element in card_texts(svg)
+        if element.get("font-size") == str(render_projects.DESC_SIZE)
+        and float(element.get("y", "0")) >= y0
+    ]
+
+
+def card_dimensions(project: dict[str, object]) -> tuple[int, int]:
+    if project.get("layout") == "full":
+        return render_projects.FULL_W, render_projects.FULL_H
+    return render_projects.CARD_W, render_projects.CARD_H
+
+
 # --- content --------------------------------------------------------------
 
 
-def test_exactly_two_approved_projects() -> None:
-    assert len(render_projects.PROJECTS) == 2
+def test_exactly_three_approved_projects() -> None:
+    assert len(render_projects.PROJECTS) == 3
     assert [project["title"] for project in render_projects.PROJECTS] == [
         "SmartSlot",
         "Device Fault Detection",
+        "mini-cache",
     ]
     assert [project["file"] for project in render_projects.PROJECTS] == [
         project["file"] for project in APPROVED
@@ -204,8 +245,7 @@ def test_exact_category_title_stack_and_classification(project_svgs: list[str]) 
 
 def test_exact_description_in_measured_lines(project_svgs: list[str]) -> None:
     for svg, expected in zip(project_svgs, APPROVED):
-        texts = texts_of(svg)
-        lines = texts[2:-2]
+        lines = ["".join(element.itertext()) for element in description_elements(svg, expected)]
         assert " ".join(lines) == expected["description"]
         assert lines == render_projects.description_lines(expected)
         assert 2 <= len(lines) <= 3
@@ -215,10 +255,12 @@ def test_repository_links_are_exact() -> None:
     assert [project["repo"] for project in render_projects.PROJECTS] == [
         "https://github.com/YZO-BIT/SmartSlot",
         "https://github.com/YZO-BIT/Ml-Alrieeena",
+        "https://github.com/YZO-BIT/mini-cache",
     ]
     assert [project["repo_slug"] for project in render_projects.PROJECTS] == [
         "YZO-BIT/SmartSlot",
         "YZO-BIT/Ml-Alrieeena",
+        "YZO-BIT/mini-cache",
     ]
 
 
@@ -285,32 +327,36 @@ def test_two_column_geometry_adds_up() -> None:
     assert render_projects.CARD_GAP == 16
     assert render_projects.CARD_H == 240
     assert 2 * render_projects.CARD_W + render_projects.CARD_GAP == render_projects.WIDTH
+    assert render_projects.FULL_W == render_projects.WIDTH
+    assert render_projects.FULL_H > render_projects.CARD_H
 
 
 def test_each_card_is_a_transparent_corner_surface(
     animated: dict[str, str],
 ) -> None:
     for project in APPROVED:
+        width, height = card_dimensions(project)
         root = ET.fromstring(animated[project["file"]])
-        assert root.get("width") == "432"
-        assert root.get("height") == "240"
-        assert root.get("viewBox") == "0 0 432 240"
+        assert root.get("width") == str(width)
+        assert root.get("height") == str(height)
+        assert root.get("viewBox") == f"0 0 {width} {height}"
         rects = list(root.iter(f"{SVG_NS}rect"))
         surface = rects[0]
-        assert surface.get("width") == "432"
-        assert surface.get("height") == "240"
+        assert surface.get("width") == str(width)
+        assert surface.get("height") == str(height)
         assert surface.get("rx") == "14"
         assert surface.get("fill") == "#f1f1ed"
         # No full-bleed opaque canvas behind the rounded surface.
         assert not [
             rect
             for rect in rects[1:]
-            if rect.get("width") == "432" and rect.get("height") == "240"
+            if rect.get("width") == str(width) and rect.get("height") == str(height)
         ]
 
 
 def test_accent_squares_and_padding(animated: dict[str, str]) -> None:
     for project in APPROVED:
+        width, _ = card_dimensions(project)
         root = ET.fromstring(animated[project["file"]])
         rects = list(root.iter(f"{SVG_NS}rect"))
         square = rects[1]
@@ -321,14 +367,14 @@ def test_accent_squares_and_padding(animated: dict[str, str]) -> None:
         assert square.get("fill") == project["accent"]
         line = next(root.iter(f"{SVG_NS}line"))
         assert float(line.get("x1")) == 28
-        assert float(line.get("x2")) == 404
+        assert float(line.get("x2")) == width - 28
 
 
 def test_equal_heights_and_aligned_metadata_baselines(
     animated: dict[str, str],
 ) -> None:
     baselines = []
-    for project in APPROVED:
+    for project in APPROVED[:2]:
         elements = card_texts(animated[project["file"]])
         baselines.append([float(element.get("y")) for element in elements])
     assert baselines[0] == baselines[1]
@@ -338,31 +384,52 @@ def test_equal_heights_and_aligned_metadata_baselines(
     assert baselines[0][-1] == 214
 
 
+def test_full_width_card_metadata_baselines(animated: dict[str, str]) -> None:
+    baselines = [
+        float(element.get("y"))
+        for element in card_texts(animated["project-mini-cache.svg"])
+    ]
+    assert baselines[0] == 36
+    assert baselines[1] == 78
+    assert render_projects.FULL_STACK_Y in baselines
+    assert render_projects.FULL_CLASS_Y in baselines
+    assert baselines[-2] == render_projects.FULL_STACK_Y
+    assert baselines[-1] == render_projects.FULL_CLASS_Y
+
+
 def test_footer_rule_sits_between_description_and_stack(
     animated: dict[str, str],
 ) -> None:
     for project in APPROVED:
-        root = ET.fromstring(animated[project["file"]])
+        svg = animated[project["file"]]
+        rule_y = (
+            render_projects.FULL_RULE_Y
+            if project.get("layout") == "full"
+            else render_projects.RULE_Y
+        )
+        root = ET.fromstring(svg)
         rule = next(root.iter(f"{SVG_NS}line"))
-        assert float(rule.get("y1")) == 172
-        assert float(rule.get("y2")) == 172
-        texts = card_texts(animated[project["file"]])
-        assert ink_bounds(texts[-3])[3] < 172  # last description line
-        assert ink_bounds(texts[-2])[1] > 172  # stack line
+        assert float(rule.get("y1")) == rule_y
+        assert float(rule.get("y2")) == rule_y
+        last_description = description_elements(svg, project)[-1]
+        stack = card_texts(svg)[-2]
+        assert ink_bounds(last_description)[3] < rule_y
+        assert ink_bounds(stack)[1] > rule_y
 
 
 def test_text_stays_inside_each_card(project_svgs: list[str]) -> None:
-    for svg in project_svgs:
+    for svg, project in zip(project_svgs, APPROVED):
+        width, height = card_dimensions(project)
         for element in card_texts(svg):
             left, top, right, bottom = ink_bounds(element)
             assert left >= render_projects.CARD_PAD - 2
-            assert right <= render_projects.CARD_W - render_projects.CARD_PAD + 1
+            assert right <= width - render_projects.CARD_PAD + 1
             assert top >= 0
-            assert bottom <= render_projects.CARD_H
+            assert bottom <= height
 
 
 def test_text_blocks_do_not_overlap(project_svgs: list[str]) -> None:
-    for svg in project_svgs:
+    for svg in project_svgs[:2]:
         boxes = [
             ("".join(element.itertext()), ink_bounds(element))
             for element in card_texts(svg)
@@ -372,11 +439,149 @@ def test_text_blocks_do_not_overlap(project_svgs: list[str]) -> None:
 
 
 def test_everything_stays_inside_the_canvas(project_svgs: list[str]) -> None:
-    for svg in project_svgs:
+    for svg, project in zip(project_svgs, APPROVED):
+        width, height = card_dimensions(project)
         for element in card_texts(svg):
             left, top, right, bottom = ink_bounds(element)
-            assert left >= 0 and right <= render_projects.CARD_W
-            assert top >= 0 and bottom <= render_projects.CARD_H
+            assert left >= 0 and right <= width
+            assert top >= 0 and bottom <= height
+
+
+def _diagram_texts(svg: str) -> list[ET.Element]:
+    """Text elements between the description and the stack line."""
+    texts = card_texts(svg)
+    first = 2 + len(description_elements(svg, APPROVED[2]))
+    return texts[first:-2]
+
+
+def test_full_width_copy_does_not_collide_with_diagram(
+    animated: dict[str, str],
+) -> None:
+    svg = animated["project-mini-cache.svg"]
+    copy = card_texts(svg)[: 2 + len(description_elements(svg, APPROVED[2]))]
+    boxes = [ink_bounds(element) for element in copy]
+    for box, other in zip(boxes, boxes[1:]):
+        assert box[3] <= other[1]
+    panel_x, panel_y, panel_w, panel_h = render_projects.cache_diagram()["panel"]
+    assert boxes[-1][3] < panel_y - 12
+    assert panel_x == render_projects.CARD_PAD
+    assert panel_w == render_projects.FULL_CONTENT_W
+    assert panel_y + panel_h < render_projects.FULL_RULE_Y - 12
+
+
+# --- mini-cache architecture diagram --------------------------------------
+
+DIAGRAM_LABELS = {
+    "Request",
+    "Lookup",
+    "HIT",
+    "MISS",
+    "Return value",
+    "Single-flight loader",
+    "Store",
+    "Evict",
+    "LRU",
+    "LFU",
+    "FIFO",
+}
+
+
+def _nodes() -> list[dict[str, object]]:
+    return render_projects.cache_diagram()["nodes"]  # type: ignore[return-value]
+
+
+def test_diagram_shows_lookup_hit_miss_single_flight_and_policies(
+    animated: dict[str, str],
+) -> None:
+    titles = {str(node["title"]) for node in _nodes()}
+    assert titles == DIAGRAM_LABELS
+    rendered = set(texts_of(animated["project-mini-cache.svg"]))
+    assert DIAGRAM_LABELS <= rendered
+    assert "TTL-expired entries" in rendered
+    assert "one load per key;" in rendered and "waiters share result" in rendered
+    # Eviction policies are exactly the three implemented by the repository.
+    policies = [
+        str(node["title"])
+        for node in _nodes()
+        if str(node["title"]) in {"LRU", "LFU", "FIFO"}
+    ]
+    assert policies == ["LRU", "LFU", "FIFO"]
+    assert "TTL" not in policies
+
+
+def test_diagram_nodes_sit_inside_the_panel_and_never_overlap() -> None:
+    diagram = render_projects.cache_diagram()
+    px, py, pw, ph = diagram["panel"]
+    nodes = _nodes()
+    for node in nodes:
+        assert node["x"] >= px + 12 and node["x"] + node["w"] <= px + pw - 12, node["title"]
+        assert node["y"] >= py + 8 and node["y"] + node["h"] <= py + ph - 8, node["title"]
+    containers = [node for node in nodes if node["title"] not in {"LRU", "LFU", "FIFO"}]
+    for index, first in enumerate(containers):
+        for second in containers[index + 1 :]:
+            separated = (
+                first["x"] + first["w"] <= second["x"]
+                or second["x"] + second["w"] <= first["x"]
+                or first["y"] + first["h"] <= second["y"]
+                or second["y"] + second["h"] <= first["y"]
+            )
+            assert separated, (first["title"], second["title"])
+    # Lanes keep a visible gap so the hit and miss paths never touch.
+    by_title = {str(node["title"]): node for node in nodes}
+    gap = by_title["Single-flight loader"]["y"] - (
+        by_title["Return value"]["y"] + by_title["Return value"]["h"]
+    )
+    assert gap >= 20
+
+
+def test_policy_chips_sit_inside_the_evict_box() -> None:
+    by_title = {str(node["title"]): node for node in _nodes()}
+    evict = by_title["Evict"]
+    for label in ("LRU", "LFU", "FIFO"):
+        chip = by_title[label]
+        assert chip["x"] >= evict["x"] + 4 and chip["x"] + chip["w"] <= evict["x"] + evict["w"] - 4
+        assert chip["y"] >= evict["y"] + 4 and chip["y"] + chip["h"] <= evict["y"] + evict["h"] - 4
+
+
+def test_diagram_text_stays_inside_its_node(animated: dict[str, str]) -> None:
+    svg = animated["project-mini-cache.svg"]
+    nodes = _nodes()
+    for element in _diagram_texts(svg):
+        left, top, right, bottom = ink_bounds(element)
+        owners = [
+            node
+            for node in nodes
+            if node["x"] <= left and right <= node["x"] + node["w"]
+            and node["y"] <= top and bottom <= node["y"] + node["h"]
+        ]
+        assert owners, "".join(element.itertext())
+        owner = min(owners, key=lambda node: node["w"] * node["h"])  # type: ignore[operator]
+        assert left >= owner["x"] + 6, "".join(element.itertext())
+        assert right <= owner["x"] + owner["w"] - 6, "".join(element.itertext())
+        assert top >= owner["y"] + 3 and bottom <= owner["y"] + owner["h"] - 3, "".join(
+            element.itertext()
+        )
+
+
+def test_diagram_typography_is_legible_on_desktop(animated: dict[str, str]) -> None:
+    for element in _diagram_texts(animated["project-mini-cache.svg"]):
+        assert float(element.get("font-size")) >= 10.5
+        fill = element.get("fill")
+        assert contrast(fill, "#ffffff") >= 4.5, fill
+
+
+def test_diagram_arrows_stay_inside_the_panel() -> None:
+    px, py, pw, ph = render_projects.cache_diagram()["panel"]
+    for points in render_projects.cache_diagram()["arrows"]:
+        for x, y in points:
+            assert px < x < px + pw and py < y < py + ph
+
+
+def test_diagram_makes_no_performance_or_quantity_claims(animated: dict[str, str]) -> None:
+    text = " ".join(texts_of(animated["project-mini-cache.svg"]))
+    assert not re.search(r"\d", text.replace("C++17", ""))
+    for banned in ("ops", "latency", "throughput", "faster", "benchmark results", "ms"):
+        assert not re.search(rf"\b{banned}\b", text.lower()), banned
 
 
 # --- heading --------------------------------------------------------------
@@ -413,14 +618,14 @@ def test_heading_fits_its_chip(animated: dict[str, str]) -> None:
 
 
 def test_typography_hierarchy(project_svgs: list[str]) -> None:
-    for svg in project_svgs:
+    for svg, project in zip(project_svgs, APPROVED):
         texts = card_texts(svg)
         category, title = texts[0], texts[1]
         assert category.get("font-family").startswith("'Geist Mono'")
         assert float(category.get("font-size")) == 11
         assert title.get("font-family").startswith("'Instrument Serif'")
         assert float(title.get("font-size")) == 34
-        for description in texts[2:-2]:
+        for description in description_elements(svg, project):
             assert description.get("font-family").split(",")[0] == "Geist"
             assert float(description.get("font-size")) == 14.5
             assert description.get("fill") == "#6b6b6b"
@@ -433,16 +638,21 @@ def test_typography_hierarchy(project_svgs: list[str]) -> None:
 
 
 def test_titles_and_stacks_fit_the_content_width(project_svgs: list[str]) -> None:
-    for svg in project_svgs:
+    for svg, project in zip(project_svgs, APPROVED):
         texts = card_texts(svg)
         title = "".join(texts[1].itertext())
         stack = "".join(texts[-2].itertext())
+        stack_limit = (
+            render_projects.FULL_CONTENT_W
+            if project.get("layout") == "full"
+            else render_projects.CONTENT_W
+        )
         assert render_projects.measure(
             title, 34, -0.6, "instrument-serif-400.woff"
-        ) <= render_projects.CONTENT_W
+        ) <= render_projects.description_width(project)
         assert render_projects.measure(
             stack, 11.5, 0.1, "geist-mono-400.woff"
-        ) <= render_projects.CONTENT_W
+        ) <= stack_limit
 
 
 def test_wrapping_uses_measured_advances(project_svgs: list[str]) -> None:
@@ -453,13 +663,13 @@ def test_wrapping_uses_measured_advances(project_svgs: list[str]) -> None:
         for index, line in enumerate(lines):
             assert (
                 render_projects.measure(line, 14.5, 0.0)
-                <= render_projects.CONTENT_W
+                <= render_projects.description_width(expected)
             )
             if index + 1 < len(lines):
                 candidate = line + " " + lines[index + 1].split()[0]
                 assert (
                     render_projects.measure(candidate, 14.5, 0.0)
-                    > render_projects.CONTENT_W
+                    > render_projects.description_width(expected)
                 )
 
 
@@ -481,12 +691,12 @@ def test_text_contrast_meets_wcag_aa() -> None:
     assert contrast("#6b6b6b", "#f1f1ed") >= 4.5
 
 
-def test_only_the_two_approved_accents(animated: dict[str, str]) -> None:
+def test_only_the_three_approved_accents(animated: dict[str, str]) -> None:
     accents = []
     for project in APPROVED:
         root = ET.fromstring(animated[project["file"]])
         accents.append(list(root.iter(f"{SVG_NS}rect"))[1].get("fill"))
-    assert accents == ["#304ffe", "#f03830"]
+    assert accents == ["#304ffe", "#f03830", "#30a14e"]
 
 
 # --- document contract ----------------------------------------------------
@@ -557,26 +767,32 @@ def test_no_shadows_gradients_or_filters(animated: dict[str, str]) -> None:
 
 def test_preview_wraps_each_card_in_its_repository_link() -> None:
     html = (ROOT / "previews" / "projects-animated.html").read_text(encoding="utf-8")
-    anchors = re.findall(
-        r'<a class="project" href="([^"]+)" aria-label="([^"]+)">\s*'
-        r'<img src="([^"]+)" alt="([^"]+)">',
+    anchors = []
+    for href, label, body in re.findall(
+        r'<a class="project[^"]*" href="([^"]+)" aria-label="([^"]+)">(.*?)</a>',
         html,
-    )
+        re.S,
+    ):
+        image = re.search(r'<img src="([^"]+)" alt="([^"]+)"', body)
+        assert image is not None
+        anchors.append((href, label, image.group(1), image.group(2)))
     assert [anchor[0] for anchor in anchors] == [
         "https://github.com/YZO-BIT/SmartSlot",
         "https://github.com/YZO-BIT/Ml-Alrieeena",
+        "https://github.com/YZO-BIT/mini-cache",
     ]
     assert [anchor[2] for anchor in anchors] == [
         "../cards/project-smartslot.svg",
         "../cards/project-device-fault-detection.svg",
+        "../cards/project-mini-cache.svg",
     ]
     assert [anchor[1] for anchor in anchors] == [
         "Open SmartSlot on GitHub",
         "Open Device Fault Detection on GitHub",
+        "Open mini-cache on GitHub",
     ]
-    for anchor in anchors:
-        assert anchor[3]
-    assert html.count('class="project"') == 2
+    assert html.count('media="(max-width: 767px)"') == 3
+    assert html.count('class="project') >= 3
 
 
 def test_preview_uses_dark_background_and_16px_gaps() -> None:
@@ -594,20 +810,23 @@ def test_profile_stack_includes_projects_beneath_skills() -> None:
     smartslot = html.index("../cards/project-smartslot.svg")
     device = html.index("../cards/project-device-fault-detection.svg")
     assert skills < heading < smartslot < device
+    cache = html.index("../cards/project-mini-cache.svg")
+    assert device < cache
     assert html.count('href="https://github.com/YZO-BIT/SmartSlot"') == 1
     assert html.count('href="https://github.com/YZO-BIT/Ml-Alrieeena"') == 1
+    assert html.count('href="https://github.com/YZO-BIT/mini-cache"') == 1
 
 
 @pytest.mark.parametrize(
     ("name", "size"),
     (
-        ("projects-880.png", (880, 310)),
-        ("projects-768.png", (768, 279)),
-        ("projects-430.png", (430, 561)),
-        ("projects-375.png", (375, 500)),
-        ("projects-start.png", (880, 310)),
-        ("projects-end.png", (880, 310)),
-        ("projects-reduced-motion.png", (880, 310)),
+        ("projects-880.png", (880, 736)),
+        ("projects-768.png", (768, 653)),
+        ("projects-430.png", (430, 1287)),
+        ("projects-375.png", (375, 1128)),
+        ("projects-start.png", (880, 736)),
+        ("projects-end.png", (880, 736)),
+        ("projects-reduced-motion.png", (880, 736)),
     ),
 )
 def test_preview_pngs_exist_at_the_expected_size(
@@ -633,12 +852,12 @@ def test_animation_is_one_shot_and_bounded(project_svgs: list[str]) -> None:
         found = [float(v) for v in re.findall(r"animation-delay:([\d.]+)s", svg)]
         assert len(found) == 1
         delays.append(found[0])
-    assert delays == [0.30, 0.58]
+    assert delays == [0.30, 0.50, 0.70]
     assert "@keyframes rise{from{opacity:0;transform:translateY(6px)}" in project_svgs[0]
     assert "opacity:1;" in project_svgs[0]
     total = max(delays) + render_projects.REVEAL_DURATION
     assert 0.8 <= total <= 1.2
-    assert total == pytest.approx(1.06)
+    assert total == pytest.approx(1.18)
 
 
 def test_reduced_motion_keeps_each_card_visible(project_svgs: list[str]) -> None:

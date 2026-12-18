@@ -17,7 +17,7 @@
   .stack .heading { width: 272px; }
   .projects { display: flex; gap: 16px; }
   .projects a { display: block; flex: 1 1 0; min-width: 0; }
-  .projects img { display: block; width: 100%; height: auto; }
+  .projects picture, .projects img { display: block; width: 100%; height: auto; }
   .stack .contributions-heading { width: 320px; }
   .contributions { display: flex; gap: 16px; }
   .contributions a { display: block; flex: 1 1 0; min-width: 0; }
@@ -34,12 +34,24 @@
   <img class="heading" src="../cards/projects-heading.svg" alt="What I'm coding">
   <div class="projects">
     <a href="https://github.com/YZO-BIT/SmartSlot" aria-label="Open SmartSlot on GitHub">
-      <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room-scheduling platform">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../cards/project-smartslot-mobile.svg">
+        <img src="../cards/project-smartslot.svg" alt="SmartSlot — academic timetable and room scheduling team project">
+      </picture>
     </a>
     <a href="https://github.com/YZO-BIT/Ml-Alrieeena" aria-label="Open Device Fault Detection on GitHub">
-      <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — XGBoost classifier for faulty devices">
+      <picture>
+        <source media="(max-width: 767px)" srcset="../cards/project-device-fault-detection-mobile.svg">
+        <img src="../cards/project-device-fault-detection.svg" alt="Device Fault Detection — binary classification with XGBoost">
+      </picture>
     </a>
   </div>
+  <a href="https://github.com/YZO-BIT/mini-cache" aria-label="Open mini-cache on GitHub">
+    <picture>
+      <source media="(max-width: 767px)" srcset="../cards/project-mini-cache-mobile.svg">
+      <img src="../cards/project-mini-cache.svg" alt="mini-cache — thread-safe C++17 in-memory cache library">
+    </picture>
+  </a>
   <img class="contributions-heading" src="../cards/contributions-heading.svg" alt="Open-source contributions">
   <div class="contributions">
     <a href="https://github.com/abhinavv-codes/MemSim/commit/fc7b1f15eed3b5f50c36085bc72cbd5c278c972f" aria-label="Open MemSim commit on GitHub">

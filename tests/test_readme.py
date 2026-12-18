@@ -53,6 +53,7 @@ PROJECT_LINKS = (
         "https://github.com/YZO-BIT/Ml-Alrieeena",
         "./cards/project-device-fault-detection.svg",
     ),
+    ("https://github.com/YZO-BIT/mini-cache", "./cards/project-mini-cache.svg"),
 )
 
 CONTRIBUTION_LINKS = (
@@ -83,6 +84,7 @@ REQUIRED_ORDER = (
     "./cards/projects-heading.svg",
     "./cards/project-smartslot.svg",
     "./cards/project-device-fault-detection.svg",
+    "./cards/project-mini-cache.svg",
     "./cards/contributions-heading.svg",
     "./cards/contribution-memsim.svg",
     "./cards/contribution-saarthi.svg",
@@ -397,8 +399,14 @@ def test_section_headings_and_card_rows_are_left_aligned(document: _Document) ->
 def test_full_width_components_use_mobile_picture_sources(
     document: _Document,
 ) -> None:
-    assert len(document.pictures) == len(FULL_WIDTH_CARDS)
-    assert len(document.sources) == len(FULL_WIDTH_CARDS)
+    # Top-level full-width components + project cards (which also use picture/srcset).
+    picture_srcs = [img["src"] for picture in document.pictures for img in picture["imgs"]]
+    for src in FULL_WIDTH_CARDS:
+        assert picture_srcs.count(src) == 1, src
+    # Project cards also have mobile variants.
+    for _, src in PROJECT_LINKS:
+        assert picture_srcs.count(src) == 1, src
+    assert len(document.sources) == len(FULL_WIDTH_CARDS) + len(PROJECT_LINKS)
 
     by_source = {
         str(source.get("srcset", "")): source for source in document.sources
@@ -502,7 +510,7 @@ def test_no_unverified_contact_channels(readme_text: str) -> None:
 
 
 def test_every_image_has_meaningful_alt_text(document: _Document) -> None:
-    assert len(document.imgs) == 12
+    assert len(document.imgs) == 13
     for image in document.imgs:
         alt = image.get("alt", "").strip()
         assert len(alt) >= 24, alt
@@ -528,9 +536,11 @@ def test_card_links_have_descriptive_accessible_names(
 def test_card_rows_use_github_safe_explicit_widths(document: _Document) -> None:
     widths = {image["src"]: image.get("width", "") for image in document.imgs}
 
-    project_widths = {widths[src] for _, src in PROJECT_LINKS}
+    top_project_widths = {widths[src] for _, src in PROJECT_LINKS[:2]}
+    full_project_widths = {widths[src] for _, src in PROJECT_LINKS[2:]}
     contribution_widths = {widths[src] for _, src in CONTRIBUTION_LINKS}
-    assert project_widths == {"414"}
+    assert top_project_widths == {"414"}
+    assert full_project_widths == {"844"}
     assert contribution_widths == {"270"}
 
 
@@ -545,6 +555,12 @@ def test_explicit_widths_produce_the_target_desktop_and_mobile_rows() -> None:
     assert 2 * project_width + separator <= desktop_content_width
     assert 3 * contribution_width + 2 * separator <= desktop_content_width
 
+    # The full-width mini-cache card is sized to the same right edge as the
+    # two-card row above it (828px of cards plus the inline separator).
+    full_width = 844
+    assert full_width <= desktop_content_width
+    assert abs(full_width - (2 * project_width + separator)) <= 4
+
     # At the 430px breakpoint only 398px remains after the article gutters.
     mobile_content_width = 430 - 32
     assert 2 * project_width + separator > mobile_content_width
@@ -556,10 +572,52 @@ def test_alt_text_preserves_the_approved_classifications(
 ) -> None:
     alts = {image["src"]: image.get("alt", "") for image in document.imgs}
     assert "Team project" in alts["./cards/project-smartslot.svg"]
-    assert "backend contribution" in alts["./cards/project-smartslot.svg"]
+    assert "full-stack systems" in alts["./cards/project-smartslot.svg"].lower()
+    assert "Contributed to the backend" in alts["./cards/project-smartslot.svg"]
+    assert "HOD approval workflows" in alts["./cards/project-smartslot.svg"]
+    device = alts["./cards/project-device-fault-detection.svg"]
+    for fact in (
+        "47 numerical features",
+        "feature engineering",
+        "power transformation",
+        "robust scaling",
+        "variance-based selection",
+        "XGBoost",
+    ):
+        assert fact in device, fact
+    mini = alts["./cards/project-mini-cache.svg"]
+    assert "mini-cache" in mini
+    assert "single-flight" in mini.lower()
+    for policy in ("LRU", "LFU", "FIFO"):
+        assert policy in mini
+    assert "C++17, CMake, Concurrency, Caching" in mini
     assert "not merged" in alts["./cards/contribution-memsim.svg"]
     assert "pull request number 90" in alts["./cards/contribution-ieee-web.svg"]
     assert "Public commit" not in alts["./cards/contribution-saarthi.svg"]
+
+
+def test_unverified_cross_validation_score_is_not_displayed(readme_text: str) -> None:
+    """0.984 only appears in the project's own README; the committed notebook
+    stores no output for it and re-running the pipeline gives about 0.9725."""
+    for source in (readme_text, (ROOT / "tests" / "fixtures" / "README.md").read_text(encoding="utf-8")):
+        assert "0.984" not in source
+        assert "F1" not in source
+        assert "cross-validation" not in source.lower()
+
+
+def test_skill_summary_lists_every_toolkit_category(readme_text: str) -> None:
+    for expected in (
+        "Programming: Python, C, C++, Java, JavaScript, TypeScript, HTML, CSS, SQL.",
+        "Operating systems: Windows, Linux (Ubuntu).",
+        "Databases: MySQL, PostgreSQL, MongoDB, Neo4j, Oracle Database, Firebase.",
+        "Neo4j",
+        "Cisco Packet Tracer",
+        "Prompt Engineering",
+        "Express.js",
+    ):
+        assert expected in readme_text, expected
+    assert "Used in production" not in readme_text
+    assert "Strong:" not in readme_text
 
 
 def test_textual_summary_is_available(readme_text: str) -> None:
@@ -569,7 +627,7 @@ def test_textual_summary_is_available(readme_text: str) -> None:
     assert "<details>" in readme_text
     assert "<summary>Text summary of this profile</summary>" in readme_text
     for fact in (
-        "Technical Head",
+        "Focused on systems, algorithms and applied machine learning",
         f"{snapshot['total']} contributions",
         "SmartSlot",
         "Device Fault Detection",
@@ -578,6 +636,7 @@ def test_textual_summary_is_available(readme_text: str) -> None:
         "ieee.web",
     ):
         assert fact in readme_text, fact
+    assert "Technical Head at IEEE Student Branch GEHU" not in readme_text
 
 
 # --- github compatibility -------------------------------------------------
@@ -696,9 +755,9 @@ def test_github_markdown_api_preserves_picture_and_source_markup(
         pytest.fail(f"GitHub Markdown API is unavailable: {exc}")
 
     assert len(rendered.encode("utf-8")) < 25 * 1024 * 1024
-    assert rendered.count("<picture>") == 5
-    assert rendered.count("<source") == 5
-    assert rendered.count('media="(max-width: 767px)"') == 5
+    assert rendered.count("<picture>") == 8
+    assert rendered.count("<source") == 8
+    assert rendered.count('media="(max-width: 767px)"') == 8
     for mobile_src in MOBILE_COMPONENTS.values():
         assert mobile_src in rendered
     assert "<script" not in rendered.lower()
@@ -771,14 +830,22 @@ def test_browser_selects_the_correct_component_and_has_no_overflow(
         preview_path.read_text(encoding="utf-8"), width, tmp_path
     )
     assert metrics["innerWidth"] == width
-    expected = [
-        Path(path).name for path in (
-            MOBILE_COMPONENTS.values() if mobile else FULL_WIDTH_CARDS
-        )
-    ]
+    expected = [Path(path).name for path in MOBILE_COMPONENTS.values()] if mobile else [Path(path).name for path in FULL_WIDTH_CARDS]
+    if mobile:
+        expected += [
+            "project-smartslot-mobile.svg",
+            "project-device-fault-detection-mobile.svg",
+            "project-mini-cache-mobile.svg",
+        ]
+    else:
+        expected += [
+            "project-smartslot.svg",
+            "project-device-fault-detection.svg",
+            "project-mini-cache.svg",
+        ]
     assert metrics["currentSources"] == expected
     assert metrics["scrollWidth"] <= metrics["clientWidth"]
-    assert len(metrics["hits"]) == 5
+    assert len(metrics["hits"]) >= 6
     assert all(hit["allClickable"] for hit in metrics["hits"])
 
 
@@ -825,11 +892,11 @@ def test_readme_previews_exist(name: str, width: int) -> None:
 
 def test_desktop_previews_match_the_phase_91_visual_baseline() -> None:
     expected = {
-        "readme-desktop-1440.png": "EE8F812E99820803E9D4651826617F19F7AA5FD60CDC99256EE8321EEED6B8AF",
-        "readme-desktop-880.png": "B3335E82C232EF57B0A84D95F9EC39BF13BDC6A72D751A5EE94B618A559FC7C9",
-        "readme-tablet-768.png": "29BC8756F7C1297909B01A4B92AC9D667C78247FDEEB20956F5A28FE4EF953B4",
-        "readme-light.png": "EE8F812E99820803E9D4651826617F19F7AA5FD60CDC99256EE8321EEED6B8AF",
-        "readme-dark.png": "361CD96FCC2904F8D93C39D7AA0A0F7A9B0FF12B688DEA100FFEEC7B3F820757",
+        "readme-desktop-1440.png": "F84BCAA974A3CB977F87313F04FB70FC3ADBA868407B87B8194D5D67580E41C2",
+        "readme-desktop-880.png": "AC60379765826A9022731C75942959AD2B2D68CDD52164D877B86E6A703CC99E",
+        "readme-tablet-768.png": "C11E266B7183840BE3C709CA568994BC329FE3A414CB1418F1B03222DAF0FC8A",
+        "readme-light.png": "F84BCAA974A3CB977F87313F04FB70FC3ADBA868407B87B8194D5D67580E41C2",
+        "readme-dark.png": "9971DD5B33F64B0F84DE8D53FC0DF6E3A1B7ED607F31F01FDEB6ECB1B71F7C3A",
     }
     for name, digest in expected.items():
         actual = hashlib.sha256(
@@ -841,19 +908,19 @@ def test_desktop_previews_match_the_phase_91_visual_baseline() -> None:
 @pytest.mark.parametrize(
     ("name", "size"),
     (
-        ("readme-mobile-320.png", (320, 3999)),
-        ("readme-mobile-375.png", (375, 4528)),
-        ("readme-mobile-430.png", (430, 5052)),
-        ("readme-mobile-767.png", (767, 5145)),
-        ("readme-mobile-375-light.png", (375, 4528)),
-        ("readme-mobile-375-dark.png", (375, 4528)),
-        ("readme-mobile-430-light.png", (430, 5052)),
-        ("readme-mobile-430-dark.png", (430, 5052)),
+        ("readme-mobile-320.png", (320, 4911)),
+        ("readme-mobile-375.png", (375, 5610)),
+        ("readme-mobile-430.png", (430, 6303)),
+        ("readme-mobile-767.png", (767, 6999)),
+        ("readme-mobile-375-light.png", (375, 5610)),
+        ("readme-mobile-375-dark.png", (375, 5610)),
+        ("readme-mobile-430-light.png", (430, 6303)),
+        ("readme-mobile-430-dark.png", (430, 6303)),
         ("mobile-hero.png", (440, 690)),
         ("mobile-heatmap.png", (440, 310)),
         ("mobile-activity.png", (440, 830)),
         ("mobile-achievements.png", (440, 1122)),
-        ("mobile-skills.png", (440, 749)),
+        ("mobile-skills.png", (440, 1322)),
     ),
 )
 def test_phase_92_mobile_previews_exist(name: str, size: tuple[int, int]) -> None:

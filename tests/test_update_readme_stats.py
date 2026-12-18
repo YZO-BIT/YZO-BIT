@@ -148,7 +148,7 @@ def test_synchronization_preserves_all_non_statistic_content() -> None:
         "https://github.com/YZO-BIT/SmartSlot",
         "https://github.com/abhinavv-codes/MemSim/commit/",
         "<summary>Text summary of this profile</summary>",
-        "Technical Head at IEEE Student Branch GEHU",
+        "Focused on systems, algorithms and applied machine learning.",
     ):
         assert preserved in updated
 

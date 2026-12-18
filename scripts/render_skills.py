@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render the editorial technical-skills section as a standalone SVG.
 
-The four categories and the core stack are owner-confirmed. Skill names are
-wrapped with real glyph advances from the embedded Geist subset, so no line is
-clipped and no name is split. The card uses one rounded paper surface; the
-outer corners stay transparent.
+The categories and core stack are owner-confirmed and organised by technical
+domain. Skill names are wrapped with real glyph advances from the embedded
+Geist subset, so no line is clipped and no name is split. The card uses one
+rounded paper surface; the outer corners stay transparent.
 
 Usage:
     python scripts/render_skills.py [--out cards/skills.svg]
@@ -56,59 +56,120 @@ WIDTH = 880
 PAD = 40
 COL_GAP = 32
 COL_W = (WIDTH - 2 * PAD - COL_GAP) // 2  # 384
+FULL_W = WIDTH - 2 * PAD  # 800
 
-# Category accents, in the confirmed order.
+# Category accents, in the confirmed order. A category with ``span`` 2 takes a
+# full-width row of its own so the two-column grid never leaves an empty cell.
 CATEGORIES = (
     {
-        "label": "USED IN PRODUCTION",
+        "label": "PROGRAMMING",
         "accent": "#304ffe",
         "skills": (
-            "FastAPI",
-            "React.js",
-            "Spring Boot",
-            "PostgreSQL",
+            "Python",
+            "C",
+            "C++",
+            "Java",
+            "JavaScript",
+            "TypeScript",
+            "HTML",
+            "CSS",
+            "SQL",
+        ),
+    },
+    {
+        "label": "AI & MACHINE LEARNING",
+        "accent": "#f03830",
+        "skills": (
+            "Machine Learning",
+            "Deep Learning",
+            "NLP",
+            "Computer Vision",
+            "Reinforcement Learning",
+            "Generative AI",
+            "LLMs",
+            "Prompt Engineering",
+            "PyTorch",
+            "Scikit-learn",
+            "Pandas",
+            "NumPy",
             "OpenCV",
-            "JWT/RBAC",
+            "TensorFlow",
+            "XGBoost",
+            "TF-IDF",
+            "ARIMA/SARIMA",
+        ),
+    },
+    {
+        "label": "WEB DEVELOPMENT",
+        "accent": "#ffc928",
+        "skills": (
+            "React",
+            "React Native",
+            "Next.js",
+            "Node.js",
+            "Express.js",
+            "Flask",
+            "Django",
+            "FastAPI",
+            "Spring Boot",
             "REST APIs",
         ),
     },
     {
-        "label": "STRONG",
-        "accent": "#f03830",
-        "skills": (
-            "Python",
-            "JavaScript",
-            "Java",
-            "C++",
-            "Node.js",
-            "Pandas",
-            "NumPy",
-            "Scikit-learn",
-            "PyTorch",
-            "Git",
-        ),
-    },
-    {
-        "label": "FAMILIAR",
-        "accent": "#ffc928",
-        "skills": (
-            "TensorFlow",
-            "NLP/TF-IDF",
-            "ARIMA/SARIMA",
-            "Docker",
-            "Postman",
-        ),
-    },
-    {
-        "label": "CONCEPTS",
+        "label": "CORE AREAS",
         "accent": "#30a14e",
         "skills": (
-            "Low-latency system design",
-            "JWT/RBAC auth",
+            "Data Structures & Algorithms",
+            "DBMS",
+            "Software Development",
+            "Data Analytics",
+            "Testing",
+            "JWT",
+            "RBAC",
+            "API Integration",
             "OOP",
-            "DSA",
             "Database design",
+            "Low-latency system design",
             "Agile/Scrum",
+        ),
+    },
+    {
+        "label": "OPERATING SYSTEMS",
+        "accent": "#6b6b6b",
+        "skills": (
+            "Windows",
+            "Linux (Ubuntu)",
+        ),
+    },
+    {
+        "label": "DATABASES",
+        "accent": "#304ffe",
+        "skills": (
+            "MySQL",
+            "PostgreSQL",
+            "MongoDB",
+            "Neo4j",
+            "Oracle Database",
+            "Firebase",
+        ),
+    },
+    {
+        "label": "TOOLS & PLATFORMS",
+        "accent": "#f03830",
+        "span": 2,
+        "skills": (
+            "Git",
+            "GitHub",
+            "VS Code",
+            "Cisco Packet Tracer",
+            "Google Workspace",
+            "Microsoft Office",
+            "Canva",
+            "Cloudinary",
+            "Vercel",
+            "Docker",
+            "Postman",
+            "CMake",
         ),
     },
 )
@@ -136,20 +197,20 @@ SKILL_SIZE = 17
 SKILL_TRACK = 0
 SKILL_FIRST_DY = 42
 SKILL_LH = 23
-ROW_LABEL_Y = (150, 265)
+CATEGORY_TOP = 150
+ROW_GAP = 24
 
 # Core stack footer
-FOOTER_RULE_Y = 371
-FOOTER_LABEL_Y = 397
+FOOTER_GAP = 24
+FOOTER_LABEL_DY = 26
 CORE_SIZE = 28
 CORE_TRACK = -0.3
-CORE_Y = 437
+CORE_DY = 40
+FOOTER_BOTTOM = 40
 
-HEIGHT = 486
-
-# Reveal: four calm beats, ~1.12 s end to end.
+# Reveal: calm beats, ~1.3 s end to end.
 REVEAL_START = 0.10
-REVEAL_STEP = 0.20
+REVEAL_STEP = 0.14
 REVEAL_DURATION = 0.42
 
 _TTF = "geist-400.woff"
@@ -191,30 +252,89 @@ def wrap_skills(skills: tuple[str, ...], size: float, max_width: float) -> list[
     return lines
 
 
+def category_width(category: dict[str, object]) -> int:
+    """Column width available to a category block."""
+    return FULL_W if category.get("span") == 2 else COL_W
+
+
+def category_lines(category: dict[str, object]) -> list[str]:
+    return wrap_skills(category["skills"], SKILL_SIZE, category_width(category))  # type: ignore[arg-type]
+
+
+def _block_height(category: dict[str, object]) -> int:
+    return SKILL_FIRST_DY + SKILL_LH * len(category_lines(category))
+
+
+def _rows() -> list[list[int]]:
+    """Category indices per grid row; a spanning category owns its row."""
+    rows: list[list[int]] = []
+    pending: list[int] = []
+    for index, category in enumerate(CATEGORIES):
+        if category.get("span") == 2:
+            if pending:
+                rows.append(pending)
+                pending = []
+            rows.append([index])
+            continue
+        pending.append(index)
+        if len(pending) == 2:
+            rows.append(pending)
+            pending = []
+    if pending:
+        rows.append(pending)
+    return rows
+
+
 def category_positions() -> list[tuple[int, int]]:
     """Top-left anchor (column x, label baseline) of every category block."""
-    positions = []
-    for index, _ in enumerate(CATEGORIES):
-        column = index % 2
-        row = index // 2
-        positions.append((PAD + column * (COL_W + COL_GAP), ROW_LABEL_Y[row]))
-    return positions
+    positions: dict[int, tuple[int, int]] = {}
+    top = CATEGORY_TOP
+    for row in _rows():
+        for column, index in enumerate(row):
+            positions[index] = (PAD + column * (COL_W + COL_GAP), top)
+        top += max(_block_height(CATEGORIES[index]) for index in row) + ROW_GAP
+    return [positions[index] for index in range(len(CATEGORIES))]
+
+
+def _last_row_bottom() -> int:
+    positions = category_positions()
+    return max(
+        positions[index][1] + _block_height(CATEGORIES[index])
+        for index in _rows()[-1]
+    )
+
+
+def _footer_rule_y() -> int:
+    return _last_row_bottom() + FOOTER_GAP
+
+
+def _layout_height() -> int:
+    return _footer_rule_y() + FOOTER_LABEL_DY + CORE_DY + FOOTER_BOTTOM
+
+
+# Layout values exposed for contract tests; always derived from the content.
+HEIGHT = _layout_height()
+FOOTER_RULE_Y = _footer_rule_y()
 
 
 def build_skills_svg(static: bool = False) -> str:
     """Build the skills card from the confirmed content."""
-    # Verify the measured layout up front so content can never be clipped.
     for category in CATEGORIES:
-        lines = wrap_skills(category["skills"], SKILL_SIZE, COL_W)
+        lines = category_lines(category)
+        width = category_width(category)
         assert lines, category["label"]
         for line in lines:
-            assert measure(line, SKILL_SIZE) <= COL_W, line
+            assert measure(line, SKILL_SIZE) <= width + 1, (category["label"], line)
         joined = SEPARATOR.join(lines).split(SEPARATOR)
         assert tuple(joined) == category["skills"], category["label"]
 
+    positions = category_positions()
+    footer_rule_y = FOOTER_RULE_Y
+    footer_label_y = footer_rule_y + FOOTER_LABEL_DY
+    core_y = footer_label_y + CORE_DY
+
     parts: list[str] = []
 
-    # Header ----------------------------------------------------------------
     parts.append(
         f'<text x="{PAD}" y="{EYEBROW_Y}" font-family="{MONO}" '
         f'font-size="{EYEBROW_SIZE}" letter-spacing="{EYEBROW_TRACK}" '
@@ -228,11 +348,9 @@ def build_skills_svg(static: bool = False) -> str:
         f"</text>"
     )
 
-    # Category blocks -------------------------------------------------------
-    for index, (category, (x, label_y)) in enumerate(
-        zip(CATEGORIES, category_positions())
-    ):
+    for index, (category, (x, label_y)) in enumerate(zip(CATEGORIES, positions)):
         delay = REVEAL_START + REVEAL_STEP * index
+        width = category_width(category)
         attrs = ' class="category"'
         if not static:
             attrs += f' style="animation-delay:{delay:.3f}s"'
@@ -248,12 +366,10 @@ def build_skills_svg(static: bool = False) -> str:
         )
         parts.append(
             f'<line x1="{x}" y1="{label_y + RULE_DY}" '
-            f'x2="{x + COL_W}" y2="{label_y + RULE_DY}" '
+            f'x2="{x + width}" y2="{label_y + RULE_DY}" '
             f'stroke="{RULE}" stroke-width="1"/>'
         )
-        for line_index, line in enumerate(
-            wrap_skills(category["skills"], SKILL_SIZE, COL_W)
-        ):
+        for line_index, line in enumerate(category_lines(category)):
             baseline = label_y + SKILL_FIRST_DY + SKILL_LH * line_index
             parts.append(
                 f'<text x="{x}" y="{baseline}" font-family="{GEIST}" '
@@ -262,18 +378,17 @@ def build_skills_svg(static: bool = False) -> str:
             )
         parts.append("</g>")
 
-    # Core stack footer -----------------------------------------------------
     parts.append(
-        f'<line x1="{PAD}" y1="{FOOTER_RULE_Y}" x2="{WIDTH - PAD}" '
-        f'y2="{FOOTER_RULE_Y}" stroke="{RULE}" stroke-width="1"/>'
+        f'<line x1="{PAD}" y1="{footer_rule_y}" x2="{WIDTH - PAD}" '
+        f'y2="{footer_rule_y}" stroke="{RULE}" stroke-width="1"/>'
     )
     parts.append(
-        f'<text x="{PAD}" y="{FOOTER_LABEL_Y}" font-family="{MONO}" '
+        f'<text x="{PAD}" y="{footer_label_y}" font-family="{MONO}" '
         f'font-size="{LABEL_SIZE}" letter-spacing="{LABEL_TRACK}" '
         f'fill="{INK}">CORE STACK</text>'
     )
     parts.append(
-        f'<text x="{PAD}" y="{CORE_Y}" font-family="{SERIF}" '
+        f'<text x="{PAD}" y="{core_y}" font-family="{SERIF}" '
         f'font-size="{CORE_SIZE}" letter-spacing="{CORE_TRACK}" fill="{INK}">'
         f"{escape(', '.join(CORE_STACK))}</text>"
     )
@@ -289,7 +404,7 @@ def build_skills_svg(static: bool = False) -> str:
             ".category{animation:none!important;opacity:1!important;transform:none!important}}"
         )
 
-    label = "What I work with — technical skills"
+    label = "What I work with - technical skills"
     description_parts = []
     for category in CATEGORIES:
         description_parts.append(
