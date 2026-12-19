@@ -14,14 +14,14 @@
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/heatmap-mobile.svg" />
-<img src="./cards/heatmap.svg" alt="Contribution heatmap: 125 contributions across 370 days, 47 active days, longest streak 13 days." />
+<img src="./cards/heatmap.svg" alt="Contribution heatmap: 125 contributions across 371 days, 47 active days, longest streak 13 days." />
 </picture>
 </p>
 
 <p align="center">
 <picture>
 <source media="(max-width: 767px)" srcset="./cards/activity-mobile.svg" />
-<img src="./cards/activity.svg" alt="Activity over 370 days: 125 contributions, 47 active days, longest streak 13 days, current streak 2, busiest day April 2, 2026 with 16 contributions, busiest month March with 34." />
+<img src="./cards/activity.svg" alt="Activity over 371 days: 125 contributions, 47 active days, longest streak 13 days, current streak 0, busiest day April 2, 2026 with 16 contributions, busiest month March with 34." />
 </picture>
 </p>
 
@@ -64,7 +64,7 @@
 
 <ul>
 <li><strong>Focus</strong> — Systems, algorithms and applied machine learning.</li>
-<li><strong>Activity</strong> — 125 contributions across 370 days, 47 active days, longest streak 13 days.</li>
+<li><strong>Activity</strong> — 125 contributions across 371 days, 47 active days, longest streak 13 days.</li>
 <li><strong>Achievements</strong> — TCS CodeVita S13, top 9 percent. SAARTHI25 National Hackathon, 16th of 200 plus teams, AI Accessibility track, top 30 nationwide. Graphathon, 14th of 100 teams, top 50 at the 48-hour checkpoint. State-Level Machine Learning Challenge, 7th place.</li>
 <li><strong>Original projects</strong> — SmartSlot, academic timetable and room scheduling with conflict detection, booking limits, capacity checks and HOD approval workflows; team project with a backend contribution, built with Java, Spring Boot, PostgreSQL and React. Device Fault Detection, binary classification using 47 numerical features, feature engineering, power transformation, robust scaling, variance-based selection and XGBoost; built with Python, XGBoost and Scikit-learn. mini-cache, a thread-safe, in-memory C++17 cache library with per-entry TTL, capacity and approximate memory limits, configurable LRU, LFU and FIFO eviction policies, and single-flight loading, with build, test and benchmark instructions; built with C++17, CMake, concurrency and caching.</li>
 <li><strong>Contributions</strong> — MemSim, public commit that is not merged to upstream main, adding the Optimal page-replacement policy and expanded C++20 engine tests, using C++20 and CMake. SAARTHI-26, initial frontend contribution for the hackathon portal, using React 19, TypeScript and Vite. ieee.web, merged pull request number 90 adding public member profiles with permanent QR codes, using Next.js, React, QR and Express.</li>
